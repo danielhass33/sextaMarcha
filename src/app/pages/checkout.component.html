@@ -3,56 +3,32 @@
     <a routerLink="/" class="checkout-brand" aria-label="Sexta Marcha">
       <img src="images/logo-sexta-marcha.png" alt="Sexta Marcha" />
     </a>
-    <span class="safe">HOMOLOGAÇÃO · SEM ENVIO</span>
   </header>
 
   <main class="checkout-main">
     @if (!course) {
     <div class="checkout-heading">
-      <span>LINK</span>
-      <h1>Oferta fora do código<span class="accent">.</span></h1>
-      <p>
-        Este link não corresponde a uma oferta que já está no código.
-        O catálogo real da ICETRAN não foi recebido, então nenhuma oferta nova foi criada.
-      </p>
+      <h1>Oferta indisponível<span class="accent">.</span></h1>
     </div>
-    <section class="gaps">
-      <strong>Ainda não recebido</strong>
-      <ul>
-        <li>Catálogo real, com os ids desta oferta.</li>
-        <li>Endpoint do Oráculo.</li>
-        <li>Autenticação do Oráculo.</li>
-      </ul>
-    </section>
     } @else {
     <ol class="checkout-steps">
       <li [class.is-current]="step() === 'cadastro'" [class.is-done]="step() !== 'cadastro'">01 Cadastro</li>
       <li [class.is-current]="step() === 'pagamento'" [class.is-done]="step() === 'retorno'">02 Pagamento</li>
-      <li [class.is-current]="step() === 'retorno'">03 Retorno</li>
+      <li [class.is-current]="step() === 'retorno'">03 Compra</li>
     </ol>
 
     @if (step() === "cadastro") {
     <div class="checkout-heading">
-      <span>PASSO 01 / CADASTRO</span>
-      <h1>Dados da matrícula<span class="accent">.</span></h1>
-      <p>O cadastro fica neste navegador. Nada é enviado antes do pagamento, e o pagamento desta tela também não envia.</p>
+      <span>CADASTRO</span>
+      <h1>Dados do aluno<span class="accent">.</span></h1>
     </div>
 
     <form class="checkout-card" (ngSubmit)="saveAndContinue()">
-      <div class="section-kicker">OFERTA DO LINK</div>
       <div class="offer-line">
         <strong>{{ course.title }}</strong>
-        <span>{{ course.referenceCode }} · {{ course.priceCents / 100 | currency: "BRL" }}</span>
-      </div>
-      <div class="id-grid">
-        <span>idoferta {{ course.integration.idoferta }}</span>
-        <span>idcurso {{ course.integration.idcurso }}</span>
-        <span>idcfc {{ course.integration.idcfc }}</span>
-        <span>idturma {{ course.integration.idturma }}</span>
-        <span>idatendente {{ course.integration.idatendente }}</span>
+        <span>{{ course.priceCents / 100 | currency: "BRL" }}</span>
       </div>
 
-      <div class="section-kicker form-break">DADOS DO ALUNO</div>
       <div class="form-grid">
         <label class="full">
           Nome completo
@@ -126,77 +102,49 @@
 
       <label class="consent">
         <input type="checkbox" name="consent" [(ngModel)]="consent" />
-        Guarde estes dados neste navegador. Não envie a matrícula agora.
+        Confirmo os dados desta inscrição.
       </label>
 
       @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
       }
 
-      <button type="submit" class="pay">Guardar e ir ao pagamento →</button>
+      <button type="submit" class="pay">Continuar →</button>
     </form>
     }
 
     @if (step() === "pagamento") {
     <div class="checkout-heading">
-      <span>PASSO 02 / PAGAMENTO</span>
-      <h1>Gateway da Sexta Marcha<span class="accent">.</span></h1>
-      <p>Simulação só da Sexta Marcha. Sem split com o despachante. Sem cartão.</p>
+      <span>PAGAMENTO</span>
+      <h1>Confirme a compra<span class="accent">.</span></h1>
     </div>
 
-    <section class="checkout-card">
-      <div class="section-kicker">COBRANÇA SIMULADA</div>
+    <section class="checkout-card pay-card">
       <h2>{{ course.title }}</h2>
       <div class="price-line total">
         <span>Total</span>
         <strong>{{ course.priceCents / 100 | currency: "BRL" }}</strong>
       </div>
-      <div class="sandbox">SEM SPLIT · NÃO MARCA COMO PAGO</div>
-      <p class="hint">
-        Este clique não marca o pedido como pago, não envia o bloco financeiro
-        e não chama o Oráculo. A tabela de split não foi recebida.
-      </p>
-      <button type="button" class="pay" (click)="confirmMockPayment()">Confirmar pagamento simulado →</button>
-      <button type="button" class="text-button" (click)="backToCadastro()">← Voltar ao cadastro</button>
+      <button type="button" class="pay" (click)="confirmMockPayment()">Pagar →</button>
+      <button type="button" class="text-button" (click)="backToCadastro()">Voltar</button>
     </section>
     }
 
-    @if (step() === "retorno" && prepared()) {
+    @if (step() === "retorno" && access(); as access) {
     <div class="checkout-heading">
-      <span>PASSO 03 / RETORNO</span>
-      <h1>Matrícula preparada<span class="accent">.</span></h1>
-      <p>O envio ficou pronto nesta tela e não saiu. O pedido não foi marcado como pago.</p>
+      <span>COMPRA</span>
+      <h1>Compra concluída<span class="accent">.</span></h1>
     </div>
 
-    <div class="checkout-grid">
-      <section class="checkout-card">
-        <div class="section-kicker">ACESSO DO ALUNO</div>
-        <div class="field"><span>Matrícula</span><strong>Aguardando a ICETRAN</strong></div>
-        <div class="field"><span>Login</span><strong>Aguardando a ICETRAN</strong></div>
-        <div class="field"><span>Senha</span><strong>Aguardando a ICETRAN</strong></div>
-        <p class="hint">
-          Endpoint e autenticação não foram recebidos. Estes três campos não foram preenchidos com valor inventado.
-        </p>
-
-        <div class="hook-row">
-          <button type="button" class="hook" disabled>Enviar por e-mail</button>
-          <button type="button" class="hook" disabled>Enviar por WhatsApp</button>
-        </div>
-        <p class="hint">Gancho pronto. Não dispara: não há provedor de e-mail nem de WhatsApp.</p>
-      </section>
-
-      <section class="checkout-card">
-        <div class="section-kicker">ENVIO PREPARADO</div>
-        <p>Bloco financeiro: {{ payloadOmitsFinanceiro() ? "ausente" : "presente" }}.</p>
-        <p>Pedido marcado como pago: {{ orderMarkedPaid ? "sim" : "não" }}.</p>
-        <pre class="payload">{{ payloadText() }}</pre>
-      </section>
-    </div>
+    <section class="checkout-card access-card">
+      <div class="field"><span>Matrícula</span><strong>{{ access.matricula }}</strong></div>
+      <div class="field"><span>Login</span><strong>{{ access.login }}</strong></div>
+      <div class="field"><span>Senha</span><strong>{{ access.password }}</strong></div>
+      <a class="pay portal-link" [href]="access.portalUrl" target="_blank" rel="noopener noreferrer">
+        Acessar a plataforma →
+      </a>
+    </section>
     }
     }
   </main>
-
-  <footer>
-    SEXTA MARCHA · Homologação · sem envio e sem cobrança real
-  </footer>
 </div>

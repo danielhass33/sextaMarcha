@@ -1,23 +1,12 @@
-.gaps {
-  background: #fff8f3;
-  border: 1px solid #ffd7c2;
-  border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 24px;
+.offer-panel h2 {
+  margin-top: 8px;
 }
-.gaps strong {
-  display: block;
-  margin-bottom: 8px;
-  color: #a74b0a;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.gaps ul {
-  margin: 0;
-  padding-left: 18px;
-  color: #5d4638;
-  line-height: 1.6;
+.offer-price {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #1b1d22;
 }
 .catalog-layout {
   display: grid;

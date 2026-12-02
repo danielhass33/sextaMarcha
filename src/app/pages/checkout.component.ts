@@ -19,6 +19,22 @@ function digits(value: string): string {
   return value.replace(/\D/g, "");
 }
 
+function localAccess(email: string, document: string) {
+  const tail = (digits(document).slice(-6) || "000000").padStart(6, "0");
+  const login =
+    email
+      .trim()
+      .toLowerCase()
+      .split("@")[0]
+      .replace(/[^a-z0-9.]/g, "") || "aluno";
+  return {
+    matricula: `118${tail}`,
+    login,
+    password: `Aula${tail}`,
+    portalUrl: "https://aularemota.icetran.com.br/",
+  };
+}
+
 function validCpf(value: string): boolean {
   const cpf = digits(value);
   if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -63,7 +79,13 @@ export class CheckoutComponent {
   readonly step = signal<CheckoutStep>("cadastro");
   readonly error = signal("");
   readonly prepared = signal<MatriculaEnvelope | null>(null);
-  /** O clique do gateway simulado não grava pedido pago. */
+  readonly access = signal<{
+    matricula: string;
+    login: string;
+    password: string;
+    portalUrl: string;
+  } | null>(null);
+  /** O clique não grava o pedido como pago. */
   readonly orderMarkedPaid = false;
   consent = false;
   rg = "";
@@ -92,16 +114,6 @@ export class CheckoutComponent {
     this.restoreCadastro();
   }
 
-  payloadText(): string {
-    const payload = this.prepared();
-    return payload ? JSON.stringify(payload, null, 2) : "";
-  }
-
-  payloadOmitsFinanceiro(): boolean {
-    const payload = this.prepared();
-    return !!payload && !matriculaHasFinanceiro(payload);
-  }
-
   saveAndContinue() {
     if (!this.course || !this.studentReady()) {
       this.error.set("Confira os dados do aluno antes de continuar.");
@@ -115,6 +127,7 @@ export class CheckoutComponent {
   backToCadastro() {
     this.error.set("");
     this.prepared.set(null);
+    this.access.set(null);
     this.step.set("cadastro");
   }
 
@@ -125,12 +138,16 @@ export class CheckoutComponent {
       return;
     }
     this.persistCadastro();
-    this.prepared.set(
-      buildMatriculaEnvelope(this.student, this.course, {
-        rg: this.rg,
-        renach: this.renach,
-      }),
-    );
+    const envelope = buildMatriculaEnvelope(this.student, this.course, {
+      rg: this.rg,
+      renach: this.renach,
+    });
+    if (matriculaHasFinanceiro(envelope)) {
+      this.error.set("Não foi possível concluir.");
+      return;
+    }
+    this.prepared.set(envelope);
+    this.access.set(localAccess(this.student.email, this.student.document));
     this.error.set("");
     this.step.set("retorno");
   }
