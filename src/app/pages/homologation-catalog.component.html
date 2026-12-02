@@ -1,0 +1,84 @@
+<div class="checkout-shell">
+  <header class="checkout-header">
+    <a routerLink="/" class="checkout-brand" aria-label="Sexta Marcha">
+      <img src="images/logo-sexta-marcha.png" alt="Sexta Marcha" />
+    </a>
+    <span class="safe">HOMOLOGAÇÃO · FORA DO PORTAL</span>
+  </header>
+
+  <main class="checkout-main">
+    <div class="checkout-heading">
+      <span>CATÁLOGO</span>
+      <h1>Cursos para o link do despachante<span class="accent">.</span></h1>
+      <p>
+        Página da equipe, ainda fora do portal. O master entra depois.
+        A publicação no portal fica com o Daniel.
+      </p>
+    </div>
+
+    <section class="gaps" aria-label="O que ainda não chegou">
+      <strong>Ainda não recebido</strong>
+      <ul>
+        <li>Catálogo real da ICETRAN. A lista abaixo é a vitrine que já está no código.</li>
+        <li>Endpoint do Oráculo. Nenhum curso desta página dispara envio.</li>
+        <li>Autenticação do Oráculo. Esta página também não pede login de portal.</li>
+      </ul>
+    </section>
+
+    <div class="catalog-layout">
+      <section class="checkout-card">
+        <div class="section-kicker">CURSOS</div>
+        <ul class="course-list">
+          @for (item of courses; track item.course.id) {
+          <li>
+            <button type="button" (click)="select(item)" [class.is-selected]="selected()?.course?.id === item.course.id">
+              <strong>{{ item.course.title }}</strong>
+              <span>{{ item.offer ? item.offer.referenceCode : "Sem oferta no código" }}</span>
+            </button>
+          </li>
+          }
+        </ul>
+      </section>
+
+      <aside class="checkout-card">
+        @if (selected(); as item) {
+          @if (item.offer; as offer) {
+          <div class="section-kicker">OFERTA DO CÓDIGO</div>
+          <h2>{{ offer.title }}</h2>
+          <div class="field"><span>Referência</span><strong>{{ offer.referenceCode }}</strong></div>
+          <div class="field"><span>idoferta</span><strong>{{ offer.integration.idoferta }}</strong></div>
+          <div class="field"><span>idcurso</span><strong>{{ offer.integration.idcurso }}</strong></div>
+          <div class="field"><span>idcfc</span><strong>{{ offer.integration.idcfc }}</strong></div>
+          <div class="field"><span>idturma</span><strong>{{ offer.integration.idturma }}</strong></div>
+          <div class="field"><span>idatendente</span><strong>{{ offer.integration.idatendente }}</strong></div>
+          <div class="field">
+            <span>Valor no código</span>
+            <strong>{{ offer.priceCents / 100 | number: "1.2-2" }}</strong>
+          </div>
+          <p class="hint">
+            A tabela contratada não chegou. O valor é o da oferta sandbox já gravada no código.
+            Não há split com o despachante.
+          </p>
+          <label class="link-field">
+            Link para o despachante
+            <input readonly [value]="dispatcherLink(offer.referenceCode)" />
+          </label>
+          <button type="button" class="pay" (click)="copyLink(offer.referenceCode)">
+            {{ copied() ? "Link copiado" : "Copiar link" }}
+          </button>
+          } @else {
+          <div class="section-kicker">SEM OFERTA</div>
+          <h2>{{ item.course.title }}</h2>
+          <p>
+            Não dá para gerar o link. Este curso não tem idoferta, turma nem valor no código,
+            e o catálogo real não foi recebido.
+          </p>
+          }
+        } @else {
+        <div class="section-kicker">OFERTA</div>
+        <p>Escolha um curso. Se ele já tiver oferta no código, o link do despachante aparece aqui.</p>
+        }
+      </aside>
+    </div>
+  </main>
+</div>

@@ -304,6 +304,72 @@ footer {
   text-decoration: none;
   box-sizing: border-box;
 }
+.gaps {
+  background: #fff8f3;
+  border: 1px solid #ffd7c2;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.gaps strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #a74b0a;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gaps ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #5d4638;
+  line-height: 1.6;
+}
+.offer-line {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+.offer-line span,
+.id-grid {
+  color: #66707d;
+  font-size: 13px;
+}
+.id-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.form-break {
+  margin-top: 28px;
+}
+.hook-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+.hook {
+  border: 1px dashed #c8ced6;
+  background: #f6f7f8;
+  color: #66707d;
+  border-radius: 8px;
+  padding: 14px;
+  font-weight: 800;
+}
+.hook:disabled {
+  cursor: not-allowed;
+}
+.payload {
+  margin: 16px 0 0;
+  padding: 14px;
+  overflow: auto;
+  background: #f6f7f8;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
 @media (max-width: 750px) {
   .form-grid,
   .checkout-steps {
