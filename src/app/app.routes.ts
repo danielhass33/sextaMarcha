@@ -33,6 +33,14 @@ export const routes: Routes = [
     loadComponent: () => import("./pages/portal.component").then(m => m.PortalComponent),
   },
   {
+    path: "homologacao",
+    title: "Catálogo de homologação | Sexta Marcha",
+    loadComponent: () =>
+      import("./pages/homologation-catalog.component").then(
+        (m) => m.HomologationCatalogComponent,
+      ),
+  },
+  {
     path: "comprar/:token",
     title: "Finalizar inscrição | Sexta Marcha",
     loadComponent: () => import("./pages/checkout.component").then(m => m.CheckoutComponent),

@@ -49,7 +49,9 @@ export class AppComponent {
         path === "/master" ||
         path.startsWith("/master/") ||
         path === "/comprar" ||
-        path.startsWith("/comprar/"),
+        path.startsWith("/comprar/") ||
+        path === "/homologacao" ||
+        path.startsWith("/homologacao/"),
     );
   }
 }

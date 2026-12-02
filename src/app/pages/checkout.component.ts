@@ -1,13 +1,17 @@
-import { Component, signal } from "@angular/core";
+import { Component, inject, signal } from "@angular/core";
 import { CurrencyPipe } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 
-import { mockCourseAccess, MockCourseAccess } from "../core/mock-course-access";
-import { ICETRAN_TEST_COURSE } from "../data/icetran-test-course";
+import {
+  buildMatriculaEnvelope,
+  MatriculaEnvelope,
+  matriculaHasFinanceiro,
+} from "../core/matricula-draft";
+import { offerByReference } from "../data/homologation-catalog";
 import { StudentEnrollment } from "../models/enrollment.model";
 
-type CheckoutStep = "cadastro" | "venda" | "sucesso";
+type CheckoutStep = "cadastro" | "pagamento" | "retorno";
 
 const CATEGORIES = ["A", "B", "AB", "C", "D", "E", "AC", "AD", "AE"];
 
@@ -38,6 +42,13 @@ function validBirth(value: string): boolean {
   );
 }
 
+interface SavedCadastro {
+  student: StudentEnrollment;
+  rg: string;
+  renach: string;
+  consent: boolean;
+}
+
 @Component({
   standalone: true,
   imports: [CurrencyPipe, FormsModule, RouterLink],
@@ -45,12 +56,18 @@ function validBirth(value: string): boolean {
   styleUrl: "./checkout.component.css",
 })
 export class CheckoutComponent {
-  readonly course = ICETRAN_TEST_COURSE;
+  private readonly route = inject(ActivatedRoute);
+  readonly token = this.route.snapshot.paramMap.get("token") ?? "";
+  readonly course = offerByReference(this.token);
   readonly categories = CATEGORIES;
   readonly step = signal<CheckoutStep>("cadastro");
   readonly error = signal("");
-  readonly access = signal<MockCourseAccess | null>(null);
+  readonly prepared = signal<MatriculaEnvelope | null>(null);
+  /** O clique do gateway simulado não grava pedido pago. */
+  readonly orderMarkedPaid = false;
   consent = false;
+  rg = "";
+  renach = "";
 
   student: StudentEnrollment = {
     fullName: "",
@@ -71,31 +88,82 @@ export class CheckoutComponent {
     },
   };
 
-  goToSale() {
-    if (!this.studentReady()) {
+  constructor() {
+    this.restoreCadastro();
+  }
+
+  payloadText(): string {
+    const payload = this.prepared();
+    return payload ? JSON.stringify(payload, null, 2) : "";
+  }
+
+  payloadOmitsFinanceiro(): boolean {
+    const payload = this.prepared();
+    return !!payload && !matriculaHasFinanceiro(payload);
+  }
+
+  saveAndContinue() {
+    if (!this.course || !this.studentReady()) {
       this.error.set("Confira os dados do aluno antes de continuar.");
       return;
     }
+    this.persistCadastro();
     this.error.set("");
-    this.step.set("venda");
+    this.step.set("pagamento");
   }
 
   backToCadastro() {
     this.error.set("");
+    this.prepared.set(null);
     this.step.set("cadastro");
   }
 
-  concludeSale() {
-    if (!this.studentReady()) {
+  confirmMockPayment() {
+    if (!this.course || !this.studentReady()) {
       this.error.set("Confira os dados do aluno antes de continuar.");
       this.step.set("cadastro");
       return;
     }
-    this.access.set(
-      mockCourseAccess(this.student.email, this.student.document),
+    this.persistCadastro();
+    this.prepared.set(
+      buildMatriculaEnvelope(this.student, this.course, {
+        rg: this.rg,
+        renach: this.renach,
+      }),
     );
     this.error.set("");
-    this.step.set("sucesso");
+    this.step.set("retorno");
+  }
+
+  private storageKey(): string {
+    return `sm-homologacao-cadastro:${this.token}`;
+  }
+
+  private persistCadastro() {
+    if (typeof sessionStorage === "undefined") return;
+    const saved: SavedCadastro = {
+      student: this.student,
+      rg: this.rg,
+      renach: this.renach,
+      consent: this.consent,
+    };
+    sessionStorage.setItem(this.storageKey(), JSON.stringify(saved));
+  }
+
+  private restoreCadastro() {
+    if (typeof sessionStorage === "undefined" || !this.course) return;
+    const raw = sessionStorage.getItem(this.storageKey());
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw) as SavedCadastro;
+      if (!saved?.student?.address) return;
+      this.student = saved.student;
+      this.rg = saved.rg ?? "";
+      this.renach = saved.renach ?? "";
+      this.consent = saved.consent === true;
+    } catch {
+      sessionStorage.removeItem(this.storageKey());
+    }
   }
 
   private studentReady(): boolean {
