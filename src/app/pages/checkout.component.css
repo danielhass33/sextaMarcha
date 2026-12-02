@@ -325,11 +325,22 @@ footer {
   line-height: 1.6;
 }
 .offer-line {
-  display: grid;
-  gap: 4px;
-  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 0 8px;
 }
-.offer-line span,
+.pay-card,
+.access-card {
+  max-width: 560px;
+}
+.offer-line span {
+  color: #1b1d22;
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
 .id-grid {
   color: #66707d;
   font-size: 13px;
