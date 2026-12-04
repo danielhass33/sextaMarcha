@@ -9,6 +9,7 @@ import {
   matriculaHasFinanceiro,
 } from "../core/matricula-draft";
 import { offerByReference } from "../data/homologation-catalog";
+import { confirmarPagamentoMock, VALOR_MOCK_CENTAVOS } from "../core/pagamento-mock";
 import { StudentEnrollment } from "../models/enrollment.model";
 
 type CheckoutStep = "cadastro" | "pagamento" | "retorno";
@@ -64,7 +65,8 @@ export class CheckoutComponent {
   readonly error = signal("");
   readonly prepared = signal<MatriculaEnvelope | null>(null);
   readonly acesso = signal("");
-  /** O clique não grava o pedido como pago. */
+  readonly valorMockCentavos = VALOR_MOCK_CENTAVOS;
+  /** O mock não grava o pedido como pago. */
   readonly orderMarkedPaid = false;
   private enviando = false;
   consent = false;
@@ -133,13 +135,24 @@ export class CheckoutComponent {
       this.error.set("Não foi possível concluir.");
       return;
     }
+    let pagamento;
+    try {
+      pagamento = confirmarPagamentoMock();
+    } catch {
+      this.error.set("Não foi possível concluir.");
+      return;
+    }
+    if (!pagamento.confirmado || this.orderMarkedPaid) {
+      this.error.set("Não foi possível concluir.");
+      return;
+    }
     this.prepared.set(envelope);
     this.enviando = true;
     try {
       const response = await fetch("/matricula", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(envelope),
+        body: JSON.stringify({ pagamento, matriculas: envelope.matriculas }),
       });
       const payload = (await response.json().catch(() => null)) as {
         http?: unknown;
