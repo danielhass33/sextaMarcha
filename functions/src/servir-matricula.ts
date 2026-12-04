@@ -1,6 +1,6 @@
 /**
  * Recebe a matrícula só depois do pagamento simulado.
- * A credencial fica no ambiente e a resposta não devolve o corpo do Oráculo.
+ * A credencial fica no ambiente. A resposta leva só o HTTP e o código de acesso.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
@@ -11,9 +11,11 @@ import {
   type MatriculaBody,
 } from "./oraculo-matricula.ts";
 
-function responder(res: ServerResponse, http: number) {
+function responder(res: ServerResponse, http: number, acesso = "") {
+  const payload: { http: number; acesso?: string } = { http };
+  if (acesso) payload.acesso = acesso;
   res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ http }));
+  res.end(JSON.stringify(payload));
 }
 
 async function lerCorpo(req: IncomingMessage): Promise<unknown> {
@@ -23,16 +25,23 @@ async function lerCorpo(req: IncomingMessage): Promise<unknown> {
   return raw ? JSON.parse(raw) : null;
 }
 
+function codigoDeAcesso(body: unknown): string {
+  if (!body || typeof body !== "object") return "";
+  const token = (body as { token?: unknown }).token;
+  return typeof token === "string" ? token : "";
+}
+
 export async function tratarMatricula(
   body: unknown,
-): Promise<number> {
+): Promise<{ http: number; acesso: string }> {
   if (!body || typeof body !== "object" || matriculaHasFinanceiro(body)) {
-    return 422;
+    return { http: 422, acesso: "" };
   }
   const credencial = credencialDoAmbiente();
-  if (!credencial) return 503;
+  if (!credencial) return { http: 503, acesso: "" };
   const resultado = await enviarMatricula(body as MatriculaBody, credencial);
-  return resultado.status;
+  const acesso = resultado.status === 201 ? codigoDeAcesso(resultado.body) : "";
+  return { http: resultado.status, acesso };
 }
 
 export function criarServidorMatricula() {
@@ -43,7 +52,8 @@ export function criarServidorMatricula() {
     }
     try {
       const body = await lerCorpo(req);
-      responder(res, await tratarMatricula(body));
+      const resultado = await tratarMatricula(body);
+      responder(res, resultado.http, resultado.acesso);
     } catch {
       responder(res, 0);
     }

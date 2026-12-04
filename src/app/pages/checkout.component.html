@@ -137,11 +137,16 @@
     @if (step() === "retorno") {
     <div class="checkout-heading">
       <span>COMPRA</span>
-      <h1>Compra concluída<span class="accent">.</span></h1>
+      <h1>Compra concluída</h1>
     </div>
 
     <section class="checkout-card access-card">
       <h2>{{ course.title }}</h2>
+      <div class="field">
+        <span>Código de acesso</span>
+        <strong>{{ acesso() }}</strong>
+      </div>
+      <a class="pay portal-link" href="https://aularemota.icetran.com.br/">Acessar a plataforma →</a>
     </section>
     }
     }
