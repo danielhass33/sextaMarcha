@@ -65,6 +65,7 @@ export class CheckoutComponent {
   readonly prepared = signal<MatriculaEnvelope | null>(null);
   /** O clique não grava o pedido como pago. */
   readonly orderMarkedPaid = false;
+  private enviando = false;
   consent = false;
   rg = "";
   renach = "";
@@ -108,7 +109,8 @@ export class CheckoutComponent {
     this.step.set("cadastro");
   }
 
-  confirmMockPayment() {
+  async confirmMockPayment() {
+    if (this.enviando) return;
     if (!this.course || !this.studentReady()) {
       this.error.set("Confira os dados do aluno antes de continuar.");
       this.step.set("cadastro");
@@ -130,8 +132,28 @@ export class CheckoutComponent {
       return;
     }
     this.prepared.set(envelope);
-    this.error.set("");
-    this.step.set("retorno");
+    this.enviando = true;
+    try {
+      const response = await fetch("/matricula", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(envelope),
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        http?: unknown;
+      } | null;
+      const http = typeof payload?.http === "number" ? payload.http : 0;
+      if (http !== 201) {
+        this.error.set("Não foi possível concluir.");
+        return;
+      }
+      this.error.set("");
+      this.step.set("retorno");
+    } catch {
+      this.error.set("Não foi possível concluir.");
+    } finally {
+      this.enviando = false;
+    }
   }
 
   private storageKey(): string {
