@@ -1,21 +1,20 @@
-import { courses, Course } from "./courses";
-import { ICETRAN_TEST_COURSE } from "./icetran-test-course";
+import { CATALOGO_4201 } from "./catalogo-4201";
 import { EnrollmentCourse } from "../models/enrollment.model";
 
-/** Oferta da escola 4201 que o manual lista e que já tem preço nosso. */
-export const KNOWN_OFFERS: readonly EnrollmentCourse[] = [ICETRAN_TEST_COURSE];
+/** Catálogo da escola 4201, copiado da tabela 7.1. */
+export const KNOWN_OFFERS: readonly EnrollmentCourse[] = CATALOGO_4201;
 
 export interface CatalogCourse {
-  course: Course;
-  offer: EnrollmentCourse | null;
+  id: string;
+  title: string;
+  offer: EnrollmentCourse;
 }
 
 export function catalogCourses(): CatalogCourse[] {
-  return courses.map((course) => ({
-    course,
-    offer:
-      KNOWN_OFFERS.find((offer) => course.offers.includes(offer.referenceCode)) ??
-      null,
+  return KNOWN_OFFERS.map((offer) => ({
+    id: offer.id,
+    title: offer.title,
+    offer,
   }));
 }
 

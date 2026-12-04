@@ -14,11 +14,10 @@
     <div class="catalog-layout">
       <section class="checkout-card">
         <ul class="course-list">
-          @for (item of courses; track item.course.id) {
+          @for (item of courses; track item.id) {
           <li>
-            <button type="button" (click)="select(item)" [class.is-selected]="selected()?.course?.id === item.course.id">
-              <strong>{{ item.course.title }}</strong>
-              <span>{{ item.offer ? (item.offer.priceCents / 100 | currency: "BRL") : "Em breve" }}</span>
+            <button type="button" (click)="select(item)" [class.is-selected]="selected()?.id === item.id">
+              <strong>{{ item.title }}</strong>
             </button>
           </li>
           }
@@ -30,7 +29,6 @@
           @if (item.offer; as offer) {
           <div class="section-kicker">OFERTA</div>
           <h2>{{ offer.title }}</h2>
-          <p class="offer-price">{{ offer.priceCents / 100 | currency: "BRL" }}</p>
           <label class="link-field">
             Link
             <input readonly [value]="dispatcherLink(offer.referenceCode)" />
@@ -40,8 +38,7 @@
           </button>
           } @else {
           <div class="section-kicker">OFERTA</div>
-          <h2>{{ item.course.title }}</h2>
-          <p class="offer-price">Em breve</p>
+          <h2>{{ item.title }}</h2>
           }
         } @else {
         <div class="section-kicker">OFERTA</div>
