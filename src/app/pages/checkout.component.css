@@ -233,3 +233,158 @@ footer {
     max-width: 105px;
   }
 }
+
+.checkout-steps {
+  display: flex;
+  gap: 18px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  color: #8c949e;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.checkout-steps .is-current {
+  color: #ff3b0a;
+}
+.checkout-steps .is-done {
+  color: #1b1d22;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 18px;
+  margin-top: 18px;
+}
+.form-grid label,
+.consent {
+  display: grid;
+  gap: 6px;
+  color: #5d6672;
+  font-size: 12px;
+  font-weight: 700;
+}
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+.form-grid input,
+.form-grid select {
+  width: 100%;
+  border: 1px solid #e0e3e7;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1b1d22;
+  background: #fff;
+}
+.consent {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  margin-top: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.text-button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  border: 0;
+  background: transparent;
+  color: #5d6672;
+  font-weight: 700;
+  cursor: pointer;
+}
+.portal-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.gaps {
+  background: #fff8f3;
+  border: 1px solid #ffd7c2;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.gaps strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #a74b0a;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gaps ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #5d4638;
+  line-height: 1.6;
+}
+.offer-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 0 8px;
+}
+.pay-card,
+.access-card {
+  max-width: 560px;
+}
+.offer-line span {
+  color: #1b1d22;
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.id-grid {
+  color: #66707d;
+  font-size: 13px;
+}
+.id-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.form-break {
+  margin-top: 28px;
+}
+.hook-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+.hook {
+  border: 1px dashed #c8ced6;
+  background: #f6f7f8;
+  color: #66707d;
+  border-radius: 8px;
+  padding: 14px;
+  font-weight: 800;
+}
+.hook:disabled {
+  cursor: not-allowed;
+}
+.payload {
+  margin: 16px 0 0;
+  padding: 14px;
+  overflow: auto;
+  background: #f6f7f8;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+@media (max-width: 750px) {
+  .form-grid,
+  .checkout-steps {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}

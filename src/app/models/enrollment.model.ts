@@ -31,7 +31,7 @@ export interface EnrollmentCourse {
   id: string;
   title: string;
   referenceCode: string;
-  priceCents: number;
+  priceCents: number | null;
   integration: IcetranCourseIntegration;
 }
 

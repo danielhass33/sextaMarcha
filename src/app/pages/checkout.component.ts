@@ -1,88 +1,231 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { Component, inject, signal } from "@angular/core";
 import { CurrencyPipe } from "@angular/common";
-import { httpsCallable } from "firebase/functions";
-import { functions } from "../core/firebase";
+import { FormsModule } from "@angular/forms";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 
-type CheckoutInfo = {
-  courseTitle: string;
-  amountCents: number;
-  state: string;
-  environment: string;
-  paymentStatus: string;
-  studentName: string;
-  studentEmail: string;
-  studentPhoneLast4: string;
-};
+import {
+  buildMatriculaEnvelope,
+  MatriculaEnvelope,
+  matriculaHasFinanceiro,
+} from "../core/matricula-draft";
+import { offerByReference } from "../data/homologation-catalog";
+import { confirmarPagamentoMock, VALOR_MOCK_CENTAVOS } from "../core/pagamento-mock";
+import { StudentEnrollment } from "../models/enrollment.model";
+
+type CheckoutStep = "cadastro" | "pagamento" | "retorno";
+
+const CATEGORIES = ["A", "B", "AB", "C", "D", "E", "AC", "AD", "AE"];
+
+function digits(value: string): string {
+  return value.replace(/\D/g, "");
+}
+
+function validCpf(value: string): boolean {
+  const cpf = digits(value);
+  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+  for (let size = 9; size <= 10; size++) {
+    let sum = 0;
+    for (let i = 0; i < size; i++) sum += Number(cpf[i]) * (size + 1 - i);
+    const remainder = (sum * 10) % 11;
+    const expected = remainder === 10 ? 0 : remainder;
+    if (expected !== Number(cpf[size])) return false;
+  }
+  return true;
+}
+
+function validBirth(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T12:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value &&
+    date.getTime() < Date.now()
+  );
+}
+
+interface SavedCadastro {
+  student: StudentEnrollment;
+  rg: string;
+  renach: string;
+  consent: boolean;
+}
+
 @Component({
   standalone: true,
-  imports: [CurrencyPipe, RouterLink],
+  imports: [CurrencyPipe, FormsModule, RouterLink],
   templateUrl: "./checkout.component.html",
   styleUrl: "./checkout.component.css",
 })
-export class CheckoutComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  readonly loading = signal(true);
-  readonly processing = signal(false);
+export class CheckoutComponent {
+  private readonly route = inject(ActivatedRoute);
+  readonly token = this.route.snapshot.paramMap.get("token") ?? "";
+  readonly course = offerByReference(this.token);
+  readonly categories = CATEGORIES;
+  readonly step = signal<CheckoutStep>("cadastro");
   readonly error = signal("");
-  readonly info = signal<CheckoutInfo | null>(null);
-  private token = "";
-  async ngOnInit() {
-    this.token = this.route.snapshot.paramMap.get("token") ?? "";
-    if (!functions) {
-      this.error.set("Firebase não configurado.");
-      this.loading.set(false);
+  readonly prepared = signal<MatriculaEnvelope | null>(null);
+  readonly acesso = signal("");
+  readonly valorMockCentavos = VALOR_MOCK_CENTAVOS;
+  /** O mock não grava o pedido como pago. */
+  readonly orderMarkedPaid = false;
+  private enviando = false;
+  consent = false;
+  rg = "";
+  renach = "";
+
+  student: StudentEnrollment = {
+    fullName: "",
+    document: "",
+    dateOfBirth: "",
+    email: "",
+    phone: "",
+    cnh: "",
+    cnhCategory: "B",
+    address: {
+      zipCode: "",
+      street: "",
+      number: "",
+      complement: "",
+      district: "",
+      city: "",
+      state: "SC",
+    },
+  };
+
+  constructor() {
+    this.restoreCadastro();
+  }
+
+  saveAndContinue() {
+    if (!this.course || !this.studentReady()) {
+      this.error.set("Confira os dados do aluno antes de continuar.");
       return;
     }
+    this.persistCadastro();
+    this.error.set("");
+    this.step.set("pagamento");
+  }
+
+  backToCadastro() {
+    this.error.set("");
+    this.prepared.set(null);
+    this.acesso.set("");
+    this.step.set("cadastro");
+  }
+
+  async confirmMockPayment() {
+    if (this.enviando) return;
+    if (!this.course || !this.studentReady()) {
+      this.error.set("Confira os dados do aluno antes de continuar.");
+      this.step.set("cadastro");
+      return;
+    }
+    this.persistCadastro();
+    let envelope: MatriculaEnvelope;
     try {
-      const fn = httpsCallable<{ token: string }, CheckoutInfo>(
-        functions,
-        "getPublicCheckout",
-      );
-      this.info.set((await fn({ token: this.token })).data);
-    } catch (err: unknown) {
-      console.error("Erro ao carregar checkout:", err);
-
-      const code =
-        typeof err === "object" && err !== null && "code" in err
-          ? String(err.code)
-          : "";
-
-      if (code === "functions/not-found") {
-        this.error.set(
-          "Este link expirou ou não está mais disponível. Solicite um novo link ao despachante.",
-        );
-      } else {
-        this.error.set(
-          "Não conseguimos consultar seu pedido agora. Tente novamente em alguns instantes.",
-        );
+      envelope = buildMatriculaEnvelope(this.student, this.course, {
+        rg: this.rg,
+        renach: this.renach,
+      });
+    } catch {
+      this.error.set("Não foi possível concluir.");
+      return;
+    }
+    if (matriculaHasFinanceiro(envelope)) {
+      this.error.set("Não foi possível concluir.");
+      return;
+    }
+    let pagamento;
+    try {
+      pagamento = confirmarPagamentoMock();
+    } catch {
+      this.error.set("Não foi possível concluir.");
+      return;
+    }
+    if (!pagamento.confirmado || this.orderMarkedPaid) {
+      this.error.set("Não foi possível concluir.");
+      return;
+    }
+    this.prepared.set(envelope);
+    this.enviando = true;
+    try {
+      const response = await fetch("/matricula", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pagamento, matriculas: envelope.matriculas }),
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        http?: unknown;
+        acesso?: unknown;
+      } | null;
+      const http = typeof payload?.http === "number" ? payload.http : 0;
+      const acesso = typeof payload?.acesso === "string" ? payload.acesso : "";
+      if (http !== 201 || !acesso) {
+        this.error.set("Não foi possível concluir.");
+        return;
       }
+      this.acesso.set(acesso);
+      this.error.set("");
+      this.step.set("retorno");
+    } catch {
+      this.error.set("Não foi possível concluir.");
     } finally {
-      this.loading.set(false);
+      this.enviando = false;
     }
   }
-  async pay() {
-    if (
-      this.processing() ||
-      this.info()?.paymentStatus === "paid" ||
-      !functions
-    )
-      return;
-    this.processing.set(true);
-    this.error.set("");
+
+  private storageKey(): string {
+    return `sm-homologacao-cadastro:${this.token}`;
+  }
+
+  private persistCadastro() {
+    if (typeof sessionStorage === "undefined") return;
+    const saved: SavedCadastro = {
+      student: this.student,
+      rg: this.rg,
+      renach: this.renach,
+      consent: this.consent,
+    };
+    sessionStorage.setItem(this.storageKey(), JSON.stringify(saved));
+  }
+
+  private restoreCadastro() {
+    if (typeof sessionStorage === "undefined" || !this.course) return;
+    const raw = sessionStorage.getItem(this.storageKey());
+    if (!raw) return;
     try {
-      const fn = httpsCallable<{ token: string }, { ok: boolean }>(
-        functions,
-        "confirmSandboxCheckout",
-      );
-      await fn({ token: this.token });
-      this.info.update((info) =>
-        info ? { ...info, paymentStatus: "paid" } : info,
-      );
+      const saved = JSON.parse(raw) as SavedCadastro;
+      if (!saved?.student?.address) return;
+      this.student = saved.student;
+      this.rg = saved.rg ?? "";
+      this.renach = saved.renach ?? "";
+      this.consent = saved.consent === true;
     } catch {
-      this.error.set("Não foi possível confirmar o teste. Tente novamente.");
-    } finally {
-      this.processing.set(false);
+      sessionStorage.removeItem(this.storageKey());
     }
+  }
+
+  private studentReady(): boolean {
+    const student = this.student;
+    const address = student.address;
+    const email = student.email.trim().toLowerCase();
+    const state = address.state.trim().toUpperCase();
+    const category = student.cnhCategory.trim().toUpperCase();
+    return (
+      student.fullName.trim().length >= 3 &&
+      validCpf(student.document) &&
+      validBirth(student.dateOfBirth) &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+      /^\d{10,13}$/.test(digits(student.phone)) &&
+      /^\d{9,12}$/.test(digits(student.cnh)) &&
+      CATEGORIES.includes(category) &&
+      /^\d{8}$/.test(digits(address.zipCode)) &&
+      address.street.trim().length > 0 &&
+      address.number.trim().length > 0 &&
+      address.district.trim().length > 0 &&
+      address.city.trim().length > 0 &&
+      /^[A-Za-z]{2}$/.test(state) &&
+      this.consent
+    );
   }
 }

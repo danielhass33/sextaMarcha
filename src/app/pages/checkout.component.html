@@ -3,92 +3,154 @@
     <a routerLink="/" class="checkout-brand" aria-label="Sexta Marcha">
       <img src="images/logo-sexta-marcha.png" alt="Sexta Marcha" />
     </a>
-
-    <span class="safe">AMBIENTE DE HOMOLOGAÇÃO</span>
   </header>
+
   <main class="checkout-main">
+    @if (!course) {
     <div class="checkout-heading">
-      <span>EDUCAÇÃO NO TRÂNSITO / INSCRIÇÃO</span>
-      <h1>Finalize sua inscrição<span class="accent">.</span></h1>
-      <p>
-        Confira os dados cadastrados pelo despachante e os detalhes do curso
-        antes de continuar.
-      </p>
+      <h1>Oferta indisponível<span class="accent">.</span></h1>
     </div>
-    @if (loading()) {
-    <div class="checkout-card">Carregando informações do pedido...</div>
-    } @else if (error() && !info()) {
-    <div class="checkout-card">
-      <h2>Não foi possível abrir o pedido</h2>
-      <p>{{ error() }}</p>
+    } @else {
+    <ol class="checkout-steps">
+      <li [class.is-current]="step() === 'cadastro'" [class.is-done]="step() !== 'cadastro'">01 Cadastro</li>
+      <li [class.is-current]="step() === 'pagamento'" [class.is-done]="step() === 'retorno'">02 Pagamento</li>
+      <li [class.is-current]="step() === 'retorno'">03 Compra</li>
+    </ol>
+
+    @if (step() === "cadastro") {
+    <div class="checkout-heading">
+      <span>CADASTRO</span>
+      <h1>Dados do aluno<span class="accent">.</span></h1>
     </div>
-    } @else if (info(); as order) {
-    <div class="checkout-grid">
-      <section class="checkout-card">
-        <div class="section-kicker">01 / CURSO SELECIONADO</div>
-        <h2>{{ order.courseTitle }}</h2>
-        <p>Educação no trânsito · Santa Catarina ({{ order.state }})</p>
-        <div class="separator"></div>
-        <div class="section-kicker">02 / DADOS DO ALUNO</div>
-        <div class="field">
-          <span>Nome completo</span><strong>{{ order.studentName }}</strong>
-        </div>
-        <div class="field">
-          <span>E-mail</span><strong>{{ order.studentEmail }}</strong>
-        </div>
-        <div class="field">
-          <span>WhatsApp</span><strong>Final {{ order.studentPhoneLast4 }}</strong>
-        </div>
-        <div class="hint">
-          Os dados foram cadastrados pelo despachante. Para corrigir
-          informações, solicite um novo cadastro antes de pagar.
-        </div>
-        <div class="separator"></div>
-        <div class="section-kicker">03 / PAGAMENTO</div>
-        <p>
-          Esta página demonstra o fluxo futuro do ICETRAN. Nenhuma cobrança
-          real ou matrícula será efetuada.
-        </p>
-        @if (order.paymentStatus === "paid") {
-        <div class="success">
-          ✓ Pagamento de teste confirmado. O despachante já pode acompanhar
-          a venda simulada no portal.
-        </div>
-        } @else {
-        <button type="button" class="pay" [disabled]="processing()" (click)="pay()">
-          {{
-          processing()
-          ? "Processando
-          teste..."
-          : "Confirmar pagamento de teste →"
-          }}
-        </button>
+
+    <form class="checkout-card" (ngSubmit)="saveAndContinue()">
+      <div class="offer-line">
+        <strong>{{ course.title }}</strong>
+        @if (course.priceCents != null) {
+        <span>{{ course.priceCents / 100 | currency: "BRL" }}</span>
         }
-        @if (error()) {
-        <p class="error" role="alert">{{ error() }}</p>
-        }
-      </section>
-      <aside class="checkout-card summary">
-        <div class="section-kicker">RESUMO DO PEDIDO</div>
-        <h3>{{ order.courseTitle }}</h3>
-        <div class="price-line">
-          <span>Valor do curso</span><strong>{{ order.amountCents / 100 | currency: "BRL" }}</strong>
-        </div>
-        <div class="separator"></div>
-        <div class="price-line total">
-          <span>Total</span><strong>{{ order.amountCents / 100 | currency: "BRL" }}</strong>
-        </div>
-        <div class="sandbox">TESTE · SEM COBRANÇA REAL</div>
-        <p>
-          O parceiro receberá comissão simulada somente após a confirmação do
-          pagamento nesta página.
-        </p>
-      </aside>
+      </div>
+
+      <div class="form-grid">
+        <label class="full">
+          Nome completo
+          <input name="fullName" [(ngModel)]="student.fullName" autocomplete="name" required />
+        </label>
+        <label>
+          CPF
+          <input name="document" [(ngModel)]="student.document" inputmode="numeric" required />
+        </label>
+        <label>
+          RG
+          <input name="rg" [(ngModel)]="rg" />
+        </label>
+        <label>
+          Data de nascimento
+          <input name="dateOfBirth" type="date" [(ngModel)]="student.dateOfBirth" required />
+        </label>
+        <label>
+          RENACH
+          <input name="renach" [(ngModel)]="renach" />
+        </label>
+        <label>
+          E-mail
+          <input name="email" type="email" [(ngModel)]="student.email" autocomplete="email" required />
+        </label>
+        <label>
+          WhatsApp
+          <input name="phone" type="tel" [(ngModel)]="student.phone" autocomplete="tel" required />
+        </label>
+        <label>
+          CNH
+          <input name="cnh" [(ngModel)]="student.cnh" inputmode="numeric" required />
+        </label>
+        <label>
+          Categoria
+          <select name="cnhCategory" [(ngModel)]="student.cnhCategory" required>
+            @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          CEP
+          <input name="zipCode" [(ngModel)]="student.address.zipCode" inputmode="numeric" required />
+        </label>
+        <label>
+          Estado
+          <input name="state" [(ngModel)]="student.address.state" maxlength="2" required />
+        </label>
+        <label class="full">
+          Logradouro
+          <input name="street" [(ngModel)]="student.address.street" required />
+        </label>
+        <label>
+          Número
+          <input name="number" [(ngModel)]="student.address.number" required />
+        </label>
+        <label>
+          Complemento
+          <input name="complement" [(ngModel)]="student.address.complement" />
+        </label>
+        <label>
+          Bairro
+          <input name="district" [(ngModel)]="student.address.district" required />
+        </label>
+        <label>
+          Cidade
+          <input name="city" [(ngModel)]="student.address.city" required />
+        </label>
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" name="consent" [(ngModel)]="consent" />
+        Confirmo os dados desta inscrição.
+      </label>
+
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="pay">Continuar →</button>
+    </form>
+    }
+
+    @if (step() === "pagamento") {
+    <div class="checkout-heading">
+      <span>PAGAMENTO</span>
+      <h1>Confirme a compra<span class="accent">.</span></h1>
     </div>
+
+    <section class="checkout-card pay-card">
+      <h2>{{ course.title }}</h2>
+      <div class="price-line total">
+        <span>Valor simulado</span>
+        <strong>{{ valorMockCentavos / 100 | currency: "BRL" }}</strong>
+      </div>
+      <p class="sandbox">Pagamento simulado</p>
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      }
+      <button type="button" class="pay" (click)="confirmMockPayment()">Pagar →</button>
+      <button type="button" class="text-button" (click)="backToCadastro()">Voltar</button>
+    </section>
+    }
+
+    @if (step() === "retorno") {
+    <div class="checkout-heading">
+      <span>COMPRA</span>
+      <h1>Compra concluída</h1>
+    </div>
+
+    <section class="checkout-card access-card">
+      <h2>{{ course.title }}</h2>
+      <div class="field">
+        <span>Código de acesso</span>
+        <strong>{{ acesso() }}</strong>
+      </div>
+      <a class="pay portal-link" href="https://aularemota.icetran.com.br/">Acessar a plataforma →</a>
+    </section>
+    }
     }
   </main>
-  <footer>
-    SEXTA MARCHA · Experiência de compra demonstrativa · ICETRAN ainda não
-    integrado
-  </footer>
 </div>
