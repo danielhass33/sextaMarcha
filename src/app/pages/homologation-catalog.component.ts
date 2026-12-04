@@ -1,4 +1,3 @@
-import { CurrencyPipe } from "@angular/common";
 import { Component, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
@@ -9,7 +8,7 @@ import {
 
 @Component({
   standalone: true,
-  imports: [CurrencyPipe, RouterLink],
+  imports: [RouterLink],
   templateUrl: "./homologation-catalog.component.html",
   styleUrls: [
     "./checkout.component.css",
