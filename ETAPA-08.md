@@ -1,0 +1,2 @@
+# Etapa 08 — Relacionamento
+Abas distintas, mensagens manuais, prévia e cópia, WhatsApp condicionado ao consentimento, registro existente de última observação, confirmação e template de e-mail refinados. Não há histórico completo novo nem automação de WhatsApp. O logo do e-mail depende do URL público. Testar npm ci, npm start e npm run build; para atualizar e-mail, compilar functions e publicar registerPendingPartner e resendPartnerWelcome. Nenhum deploy realizado.

@@ -30,6 +30,11 @@ export interface PartnerProfile {
   role: "partner" | "master";
   status: "pending" | "active" | "suspended";
   commissionRate: number | null;
+  accessEnabled?: boolean;
+  whatsappConsent?: boolean;
+  relationshipStatus?: string;
+  relationshipNotes?: string;
+  notifications?: { welcomeEmail?: string; welcomeWhatsApp?: string; whatsappTest?: string };
   createdAt?: unknown;
 }
 export interface Sale {

@@ -14,6 +14,12 @@ export const routes: Routes = [
       import("./pages/education.component").then((m) => m.EducationComponent),
   },
   {
+    path: "educacao-no-transito/cursos/:id",
+    title: "Detalhes do curso | Sexta Marcha",
+    loadComponent: () => import("./pages/course-detail.component").then(m => m.CourseDetailComponent),
+  },
+  { path: "parceiros", redirectTo: "cadastro-despachante", pathMatch: "full" },
+  {
     path: "cadastro-despachante",
     title: "Seja Parceiro | Sexta Marcha",
     loadComponent: () =>
@@ -34,7 +40,7 @@ export const routes: Routes = [
   },
   {
     path: "comprar/:token",
-    title: "Finalizar inscrição | Sexta Marcha",
+    title: "Finalizar inscrição | Educação no Trânsito",
     loadComponent: () => import("./pages/checkout.component").then(m => m.CheckoutComponent),
   },
   {
@@ -51,5 +57,6 @@ export const routes: Routes = [
     loadComponent: () =>
       import("./pages/master.component").then((m) => m.MasterComponent),
   },
+  { path: "oferta/:token", title: "Inscrição | Educação no Trânsito", loadComponent: () => import("./pages/student-offer.component").then(m => m.StudentOfferComponent) },
   { path: "**", redirectTo: "" },
 ];

@@ -1,118 +1,26 @@
-<main class="signup-page">
-  <div class="signup-shell">
-    <section class="intro" aria-labelledby="signup-title">
-      <div class="intro-top">
-        <h1 id="signup-title">SEU NEGÓCIO.<br><span>NOVA MARCHA.</span></h1>
-        <p class="intro-copy">Amplie as oportunidades do seu estabelecimento. Ofereça cursos de trânsito, acompanhe suas
-          vendas e tenha visibilidade sobre suas comissões em um só lugar.</p>
-      </div>
-
-      <div class="benefits" aria-label="Benefícios para parceiros">
-        <article class="benefit">
-          <div class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m2 9 10-5 10 5-10 5L2 9Z" />
-              <path d="M6 11v6c4 3 8 3 12 0v-6" />
-              <path d="M22 9v7" />
-            </svg></div>
-          <div>
-            <h3>CURSOS DE TRÂNSITO</h3>
-            <p>Novas oportunidades de receita para seu negócio.</p>
-          </div>
-        </article>
-
-        <div class="benefit">
-          <div class="benefit-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          </div>
-
-          <div>
-            <h3>DEFESA E REGULARIZAÇÃO</h3>
-            <p>Suspensão, recursos de multas e cassação da CNH.</p>
-          </div>
-        </div>
-
-        <article class="benefit">
-          <div class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 20V11h4v9M10 20V5h4v15M16 20v-7h4v7M2 20h20" />
-            </svg></div>
-          <div>
-            <h3>GESTÃO DE VENDAS</h3>
-            <p>Consulte suas vendas e acompanhe seus resultados.</p>
-          </div>
-        </article>
-
-        <article class="benefit">
-          <div class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="7" cy="7" r="2.5" />
-              <circle cx="17" cy="17" r="2.5" />
-              <path d="M19 5 5 19" />
-            </svg></div>
-          <div>
-            <h3>COMISSÕES TRANSPARENTES</h3>
-            <p>Visualize seus valores e o fechamento semanal.</p>
-          </div>
-        </article>
-      </div>
-
-      <div class="login-hint">JÁ POSSUI CADASTRO? <a routerLink="/portal">ACESSAR PORTAL <span
-            aria-hidden="true">↗</span></a></div>
-      <div class="intro-decor" aria-hidden="true"><span>06</span></div>
-    </section>
-
-    <section class="form-card" aria-labelledby="form-title">
-      <div class="form-heading">
-        <div class="eyebrow"><span class="slash"></span> CADASTRO DE PARCEIRO</div>
-        <h2 id="form-title">CRIAR MEU ACESSO<span class="dot">.</span></h2>
-        <p>Preencha os dados abaixo para solicitar sua habilitação.</p>
-      </div>
-      <form #signupForm="ngForm" (ngSubmit)="register()">
-        <div class="field"><label for="partner-name">NOME COMPLETO <span>*</span></label><input id="partner-name"
-            name="name" [(ngModel)]="name" autocomplete="name" placeholder="Digite seu nome completo" minlength="3"
-            maxlength="120" required></div>
-        <div class="field"><label for="partner-business">NOME DO ESTABELECIMENTO <span>*</span></label><input
-            id="partner-business" name="business" [(ngModel)]="business" placeholder="Nome do seu estabelecimento"
-            maxlength="120" required></div>
-        <div class="field-row">
-          <div class="field"><label for="partner-cnpj">CNPJ DO ESTABELECIMENTO <span>*</span></label><input
-              id="partner-cnpj" name="cnpj" [(ngModel)]="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"
-              maxlength="18" required></div>
-          <div class="field"><label for="partner-crdd">REGISTRO / CRDD <span>*</span></label><input id="partner-crdd"
-              name="crdd" [(ngModel)]="crdd" placeholder="Identificação CRDD" maxlength="60" required></div>
-        </div>
-        <div class="field-row">
-          <div class="field"><label for="partner-phone">WHATSAPP COM DDD <span>*</span></label><input id="partner-phone"
-              name="phone" [(ngModel)]="phone" autocomplete="tel" type="tel" inputmode="tel"
-              placeholder="(91) 99999-9999" required></div>
-          <div class="field"><label for="partner-city">CIDADE / UF <span>*</span></label><input id="partner-city"
-              name="city" [(ngModel)]="city" placeholder="Ex.: Belém/PA" maxlength="120" required></div>
-        </div>
-        <div class="field"><label for="partner-email">E-MAIL DE ACESSO <span>*</span></label><input id="partner-email"
-            name="email" [(ngModel)]="email" autocomplete="email" type="email" placeholder="seuemail@exemplo.com"
-            required></div>
-        <div class="field-row">
-          <div class="field"><label for="partner-password">SENHA (MÍN. 12 CARACTERES) <span>*</span></label><input
-              id="partner-password" name="password" [(ngModel)]="password" autocomplete="new-password" type="password"
-              placeholder="Crie uma senha segura" minlength="12" required></div>
-          <div class="field"><label for="partner-confirm">CONFIRMAR SENHA <span>*</span></label><input
-              id="partner-confirm" name="confirm" [(ngModel)]="confirm" autocomplete="new-password" type="password"
-              placeholder="Repita sua senha" required></div>
-        </div>
-        <div class="consent-row"><input id="partner-consent" name="consent" [(ngModel)]="consent" type="checkbox"
-            required><label for="partner-consent">Concordo com o tratamento dos meus dados para análise do cadastro e
-            operação da plataforma, conforme a política de privacidade aplicável. <span>*</span></label></div>
-        <button class="submit-button" type="submit" [disabled]="busy() || signupForm.invalid">{{ busy() ? 'CRIANDO
-          ACESSO...' : 'CRIAR CONTA' }} <span aria-hidden="true">↗</span></button>
-        @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
-        @if (success()) { <p class="feedback success" role="status">{{ success() }}</p> }
-      </form>
-      <div class="form-footer"><span>SEXTA MARCHA</span><span>ACESSO EXCLUSIVO PARA PARCEIROS</span></div>
-    </section>
-  </div>
-</main>
+<main class="signup-page"><section class="signup-shell">
+<header class="signup-header"><a routerLink="/" aria-label="Início"><img src="images/logo-sexta-marcha.png" alt="6ª Marcha"></a><button class="menu" type="button" aria-label="Menu" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">☰</button></header>
+@if(menuOpen()){<nav class="local-nav"><a routerLink="/">Início</a><a routerLink="/educacao-no-transito">Cursos de trânsito</a><a routerLink="/portal">Portal do parceiro</a></nav>}
+@if(!success()){
+<h1>Programa de Parceiros</h1><p class="intro">Faça seu cadastro e venha acelerar negócios com a gente.</p>
+<form #signupForm="ngForm" (ngSubmit)="register()">
+<label class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><input aria-label="Nome completo" placeholder="Nome completo" name="name" [(ngModel)]="name" type="text" autocomplete="name" required minlength="3" maxlength="120"></label>
+<label class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9l2-6h14l2 6v3H3z M5 12v9h14v-9 M9 21v-6h6v6"/></svg><input aria-label="Estabelecimento" placeholder="Estabelecimento" name="business" [(ngModel)]="business" type="text" autocomplete="organization" required minlength="2" maxlength="120"></label>
+<label class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-13 8l-5 2 2-5a9 9 0 1 1 16-5 M9 8c0 4 3 7 7 7"/></svg><input aria-label="WhatsApp com DDD" placeholder="WhatsApp com DDD" name="phone" [(ngModel)]="phone" type="tel" autocomplete="tel" required maxlength="25"></label>
+<label class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 5l9 8 9-8"/></svg><input aria-label="E-mail" placeholder="E-mail" name="email" [(ngModel)]="email" type="email" autocomplete="email" required email maxlength="180"></label>
+<label class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0 M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg><input aria-label="Cidade / UF" placeholder="Cidade / UF" name="city" [(ngModel)]="city" type="text" autocomplete="address-level2" required minlength="3" maxlength="120"></label>
+<label class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M8 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M5 17h6 M14 9h4 M14 14h4"/></svg><input aria-label="Registro CRDD (opcional)" placeholder="Registro CRDD (opcional)" name="crdd" [(ngModel)]="crdd" type="text" autocomplete="off" maxlength="60"></label>
+<label class="consent"><input type="checkbox" name="consent" [(ngModel)]="consent" required><span>Concordo com o tratamento dos meus dados para cadastro e operação do programa de parceiros.</span></label>
+<label class="consent"><input type="checkbox" name="whatsappConsent" [(ngModel)]="whatsappConsent"><span>Autorizo o contato da 6ª Marcha pelo WhatsApp.</span></label>
+<p class="login">Leia a <a href="privacidade/index.html" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="termos-de-uso/index.html" target="_blank" rel="noopener">Termos de Uso</a>.</p>
+<button class="submit" type="submit" [disabled]="busy() || signupForm.invalid">{{busy()?'Enviando...':'Quero ser parceiro'}} <span aria-hidden="true">›</span></button>
+@if(error()){<p class="error" role="alert">{{error()}}</p>}
+</form><p class="login">Já é parceiro? <a routerLink="/portal">Acessar portal</a></p>
+} @else {
+<div class="confirmation" role="status"><div class="check" aria-hidden="true">✓</div><h1>Cadastro recebido!</h1><p>Obrigado pelo interesse no Programa de Parceiros da 6ª Marcha. Sua solicitação será analisada pela nossa equipe.</p></div>
+<div class="next"><span class="orange">✉</span><p><strong>E-mail de boas-vindas</strong><br>@if(welcomeEmail()==='sent'){Confira sua caixa de entrada para acompanhar os próximos passos.} @else {Seu cadastro foi recebido, mas o envio do e-mail ainda não foi confirmado. Nossa equipe poderá reenviar.}</p></div>
+@if(whatsappConsent){<div class="next"><span class="green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 9 0 0 1-13 8l-5 2 2-5a9 9 0 1 1 16-5 M9 8c0 4 3 7 7 7"/></svg></span><p><strong>Atendimento pelo WhatsApp</strong><br>Nossa equipe poderá entrar em contato para orientar os próximos passos.</p></div>}
+<div class="next"><span class="orange"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3 M17 4a3 3 0 0 1 0 6 M19 14a5 5 0 0 1 3 5v2"/></svg></span><p><strong>Grupo de parceiros</strong><br>@if(groupUrl()){<a [href]="groupUrl()" target="_blank" rel="noopener noreferrer">Entrar no grupo de novidades ›</a>} @else {Aguarde as orientações da equipe.}</p></div>
+<p class="login"><a routerLink="/">Voltar ao início</a></p>
+}
+<div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div></section></main>

@@ -1,9 +1,6 @@
 <div class="checkout-shell">
   <header class="checkout-header">
-    <a routerLink="/" class="checkout-brand" aria-label="Sexta Marcha">
-      <img src="images/logo-sexta-marcha.png" alt="Sexta Marcha" />
-    </a>
-
+    <strong>EDUCAÇÃO NO TRÂNSITO</strong>
     <span class="safe">AMBIENTE DE HOMOLOGAÇÃO</span>
   </header>
   <main class="checkout-main">
@@ -11,7 +8,7 @@
       <span>EDUCAÇÃO NO TRÂNSITO / INSCRIÇÃO</span>
       <h1>Finalize sua inscrição<span class="accent">.</span></h1>
       <p>
-        Confira os dados cadastrados pelo despachante e os detalhes do curso
+        Confira os dados do aluno e os detalhes do curso
         antes de continuar.
       </p>
     </div>
@@ -27,7 +24,7 @@
       <section class="checkout-card">
         <div class="section-kicker">01 / CURSO SELECIONADO</div>
         <h2>{{ order.courseTitle }}</h2>
-        <p>Educação no trânsito · Santa Catarina ({{ order.state }})</p>
+        <p>Educação no trânsito ({{ order.state }})</p>
         <div class="separator"></div>
         <div class="section-kicker">02 / DADOS DO ALUNO</div>
         <div class="field">
@@ -40,7 +37,7 @@
           <span>WhatsApp</span><strong>Final {{ order.studentPhoneLast4 }}</strong>
         </div>
         <div class="hint">
-          Os dados foram cadastrados pelo despachante. Para corrigir
+          Para corrigir
           informações, solicite um novo cadastro antes de pagar.
         </div>
         <div class="separator"></div>
@@ -51,15 +48,13 @@
         </p>
         @if (order.paymentStatus === "paid") {
         <div class="success">
-          ✓ Pagamento de teste confirmado. O despachante já pode acompanhar
-          a venda simulada no portal.
+          ✓ Pagamento de teste confirmado. A matrícula real ainda não foi liberada.
         </div>
         } @else {
         <button type="button" class="pay" [disabled]="processing()" (click)="pay()">
           {{
           processing()
-          ? "Processando
-          teste..."
+          ? "Processando teste..."
           : "Confirmar pagamento de teste →"
           }}
         </button>
@@ -80,15 +75,13 @@
         </div>
         <div class="sandbox">TESTE · SEM COBRANÇA REAL</div>
         <p>
-          O parceiro receberá comissão simulada somente após a confirmação do
-          pagamento nesta página.
+          Confira os dados antes de confirmar o pagamento de teste.
         </p>
       </aside>
     </div>
     }
   </main>
   <footer>
-    SEXTA MARCHA · Experiência de compra demonstrativa · ICETRAN ainda não
-    integrado
+    Educação no Trânsito · Ambiente demonstrativo · Sem matrícula real
   </footer>
 </div>

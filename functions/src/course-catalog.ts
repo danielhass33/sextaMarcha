@@ -33,7 +33,7 @@ export const listCourseOffers = onCall(
     }
 
     return {
-      offers: COURSE_OFFERS.filter((offer) => offer.status === "active").map(
+      offers: COURSE_OFFERS.filter((offer) => offer.status === "active" && !offer.id.startsWith("demo-")).map(
         publicOffer,
       ),
     };

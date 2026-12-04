@@ -44,10 +44,12 @@ export class AppComponent {
     const path = this.router.url.split("?")[0].split("#")[0];
 
     this.isSystemRoute.set(
-      path === "/portal" ||
+      path === "/cadastro-despachante" ||
+        path === "/portal" ||
         path.startsWith("/portal/") ||
         path === "/master" ||
         path.startsWith("/master/") ||
+        path.startsWith("/oferta/") ||
         path === "/comprar" ||
         path.startsWith("/comprar/"),
     );

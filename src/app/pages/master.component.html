@@ -27,6 +27,7 @@
 <app-dashboard-layout mode="master" [active]="section()" [name]="service.profile()?.name || 'Administrador'"
     business="Sexta Marcha" (sectionChange)="selectSection($event)" (logout)="logout()">
 
+    @if(notice()){<div class="stage4-notice" role="status">{{notice()}} <button class="small-button" (click)="notice.set('')">Fechar</button></div>}
     @if (section() === "overview") {
     <div class="page-heading">
         <div>
@@ -120,6 +121,9 @@
     }
 
     @if (section() === "partners") {
+    @if(offerDraft(); as draft){<section class="content-card stage4-form"><h2>Nova oferta de homologação</h2><p>{{draft.business}} · valores fictícios, sem cobrança real.</p><label>Curso<select [value]="offerCourse()" (change)="chooseOffer($any($event.target).value)"><option value="">Selecione um curso habilitado</option>@for(c of availableCatalog;track c.id){<option [value]="c.id">{{c.title}} — {{c.state||'UF a confirmar'}}</option>}</select></label>@if(!availableCatalog.length){<p>Configure e habilite um curso no catálogo administrativo.</p>}<div class="stage4-grid"><label>Preço (R$)<input type="number" min="0" step="0.01" [value]="offerPrice()" readonly></label><label>Custo ICETRAN (R$)<input type="number" min="0" step="0.01" [value]="offerCost()" readonly></label><label>Comissão (R$)<input type="number" min="0" step="0.01" [value]="offerCommission()" readonly></label></div><button class="primary-button" [disabled]="busy() || catalogLoading() || !offerCourse()" (click)="submitOffer()">Gerar link de teste</button> <p>Margem antes de taxas e impostos: <strong>{{money(offerMargin)}}</strong></p> <button class="secondary-button" (click)="offerDraft.set(null)">Cancelar</button></section>}
+    @if(offerMessage()){<section class="content-card"><h2>Material comercial — homologação</h2>@if(offerMaterial(); as material){<div class="commercial-preview"><small>EDUCAÇÃO NO TRÂNSITO · HOMOLOGAÇÃO</small><h2>{{material.title}}</h2><strong>{{material.price}}</strong><p>Inscrição pelo link da mensagem</p><p>{{material.business}}</p><small>Sem cobrança ou matrícula real</small></div><div class="commercial-actions"><button class="small-button" (click)="downloadOfferCard()">Baixar card PNG</button><button class="small-button" (click)="copyPartnerTerms()">Copiar condições do parceiro</button></div><p>Envie o PNG junto com a mensagem de inscrição. O link clicável fica no texto, não na imagem.</p>}<div class="stage4-offer"><div class="eyebrow">EDUCAÇÃO NO TRÂNSITO · TESTE</div><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{offerMessage()}}</pre><a [href]="offerUrl()" target="_blank" rel="noopener noreferrer">Abrir inscrição de teste</a></div><button class="small-button" (click)="copyOffer()">Copiar mensagem</button>@for(p of partnerProfiles;track p.uid){@if(p.uid===offerPartner() && p.whatsappConsent){<a class="small-button" [href]="offerWhatsapp(p)" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>}}</section>}
+
     <div class="page-heading">
         <div>
             <div class="eyebrow">GESTÃO COMERCIAL</div>
@@ -134,6 +138,24 @@
         </button>
     </div>
 
+    @if(selected;as p){<section class="content-card partner-detail"><div class="card-header"><div><div class="eyebrow">FICHA DO PARCEIRO</div><h2>{{p.business}}</h2><p>{{p.name}} · {{p.city}} · {{label(p.status)}}</p></div><button class="secondary-button" (click)="selectedPartner.set('')">Fechar</button></div><div class="stage4-tabs">@for(t of [{id:"overview",name:"Visão geral"},{id:"contact",name:"Atendimento"},{id:"orders",name:"Alunos e pedidos"},{id:"finance",name:"Financeiro"}];track t.id){<button class="small-button" [class.tab-active]="partnerTab()===t.id" (click)="partnerTab.set(t.id)">{{t.name}}</button>}</div>@if(partnerTab()==="overview"){<p>{{p.email}} · {{p.phone}}</p><p>Portal: {{p.accessEnabled===false?'Bloqueado':'Verificar / liberado'}} · Contato: {{label(p.relationshipStatus)}}</p><p>Última observação: {{p.relationshipNotes||'Sem registro'}}</p><div class="partner-actions">                            <button class="small-button" [disabled]="busy()" (click)="partnerAction(p, 'updatePartnerRelationship')">Registrar contato</button>
+                            <button class="small-button" (click)="saveFinance(p)">Cadastrar Pix</button>
+                            <button class="small-button" [disabled]="busy()" (click)="partnerAction(p, 'resendPartnerWelcome')">Reenviar e-mail</button>
+                            @if (p.status === "active") { <button class="small-button" [disabled]="busy()" (click)="generateOffer(p)">Gerar oferta de teste</button> <button class="small-button" [disabled]="busy()" (click)="partnerAction(p, 'releasePartnerPortal')">Liberar portal / senha</button> }
+                            @if (p.status !== "active") {
+                            <button class="small-button approve" [disabled]="busy()"
+                                (click)="changeStatus(p, 'active')">
+                                Aprovar
+                            </button>
+                            } @else {
+                            <button class="small-button suspend" [disabled]="busy()"
+                                (click)="changeStatus(p, 'suspended')">
+                                Suspender
+                            </button>
+                            }
+</div>} @if(partnerTab()==="contact"){
+<div class="relationship-grid"><div><h3>Central de comunicação</h3><p>Escolha uma mensagem para iniciar o atendimento.</p><div class="message-options">@for(m of messageTypes;track m){<button class="small-button" [class.tab-active]="messageType()===m" (click)="m==='Catálogo de cursos' ? prepareCatalog(p) : messageType.set(m)">{{m}}</button>}</div><pre class="message-preview">{{relationshipMessage(p)}}</pre><div class="partner-actions"><button class="small-button" [disabled]="!relationshipReady" (click)="copyRelationship(p)">Copiar mensagem</button>@if(p.whatsappConsent && relationshipReady){<a class="small-button whatsapp-action" [href]="messageLink(p.phone,relationshipMessage(p))" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>}@else{<p>WhatsApp indisponível: confira consentimento e catálogo.</p>}</div><small>O envio manual não confirma entrega. Teste API: envie primeiro uma mensagem ao número oficial.</small>@if(p.whatsappConsent){<button class="small-button" [disabled]="busy()" (click)="partnerAction(p,'sendWhatsAppTest')">Testar WhatsApp API</button>}<p>Boas-vindas API: {{p.notifications?.welcomeWhatsApp || '—'}} · Teste: {{p.notifications?.whatsappTest || '—'}}</p>@if(p.status==='active'){<div class="partner-actions"><button class="small-button" (click)="prepareCatalog(p)">Preparar catálogo WhatsApp</button><button class="primary-button" (click)="generateOffer(p)">Gerar link do curso solicitado</button></div>}</div><div><h3>Registro de atendimento</h3><p>Contato: {{label(p.relationshipStatus)}}</p><p>Última observação: {{p.relationshipNotes||'Sem registro'}}</p><button class="small-button" [disabled]="busy()" (click)="partnerAction(p,'updatePartnerRelationship')">Registrar contato</button><button class="small-button" [disabled]="busy()" (click)="partnerAction(p,'resendPartnerWelcome')">Reenviar e-mail</button></div></div>
+} @if(partnerTab()==="finance"){<h3>Financeiro de homologação</h3><p>{{selectedPaid.length}} vendas de teste · Comissão {{money(selectedCommission)}}</p><button class="small-button" (click)="saveFinance(p)">Cadastrar / atualizar Pix</button>} @if(partnerTab()==="orders"){<h3>Pedidos e alunos</h3>@for(o of selectedOrders;track o.id){<p>{{o.studentName}} · {{o.courseTitle}} · {{money(o.amountCents/100)}} · {{label(o.paymentStatus)}} · {{label(o.enrollmentStatus)}}</p>}@empty{<p>Nenhum pedido carregado.</p>}}</section>}
     <section class="content-card">
         <div class="filters">
             <input aria-label="Buscar parceiros" placeholder="Buscar por nome, CNPJ, CRDD ou e-mail" [value]="filter()"
@@ -172,7 +194,7 @@
 
                         <td>
                             {{ p.name }}
-                            <small>{{ p.city }}</small>
+                            <small>{{ p.city }}</small><small>{{ p.phone }}</small><small>Contato: {{ label(p.relationshipStatus) }}</small><small>{{ p.relationshipNotes || "" }}</small><small>E-mail: {{ label(p.notifications?.welcomeEmail) }}</small><small>Portal: {{ p.accessEnabled === false ? "Bloqueado" : "Verificar / liberado" }}</small>
                         </td>
 
                         <td>
@@ -183,7 +205,7 @@
                         <td>
                             <span class="status-pill" [class.is-active]="p.status === 'active'"
                                 [class.is-pending]="p.status === 'pending'">
-                                {{ p.status }}
+                                {{ label(p.status) }}
                             </span>
                         </td>
 
@@ -191,17 +213,9 @@
                         <td>{{ total(p.uid) | currency:'BRL' }}</td>
 
                         <td>
-                            @if (p.status !== "active") {
-                            <button class="small-button approve" [disabled]="busy()"
-                                (click)="changeStatus(p, 'active')">
-                                Aprovar
-                            </button>
-                            } @else {
-                            <button class="small-button suspend" [disabled]="busy()"
-                                (click)="changeStatus(p, 'suspended')">
-                                Suspender
-                            </button>
-                            }
+                            @if (p.whatsappConsent) { <a class="small-button whatsapp-action" [href]="whatsappLink(p)" target="_blank" rel="noopener noreferrer">WhatsApp</a> }
+                            <button class="small-button" (click)="openPartner(p)">Gerenciar parceiro</button>
+                            @if(p.status==='active'){<button class="small-button" [disabled]="busy()" (click)="generateOffer(p)">Gerar oferta</button>}
                         </td>
                     </tr>
                     }
@@ -229,22 +243,18 @@
         </div>
     </div>
 
-    <section class="course-grid">
-        @for (course of catalog; track course.id) {
-        <article class="content-card">
-            <div class="eyebrow">EDUCAÇÃO NO TRÂNSITO</div>
-            <h2>{{ course.title }}</h2>
-            <p class="muted">
-                Curso disponível no catálogo local da plataforma.
-            </p>
-            <div class="course-id">ID: {{ course.id }}</div>
-        </article>
-        } @empty {
-        <div class="content-card">
-            Nenhum curso encontrado.
-        </div>
-        }
-    </section>
+    <section class="content-card stage4-form"><p>Somente homologação. Valores e códigos oficiais ainda precisam de confirmação. Cursos começam desabilitados.</p><button class="small-button" (click)="loadCatalog()" [disabled]="catalogLoading()">Atualizar catálogo</button>
+    @if(catalogDraft();as d){<h2>{{d.title}}</h2><div class="stage4-grid">
+    <label>Preço (R$)<input type="number" min="0" step="0.01" [value]="d.amountCents/100" (input)="patchCatalog({amountCents: centsFromInput($any($event.target).value)})"></label>
+    <label>Custo ICETRAN (R$)<input type="number" min="0" step="0.01" [value]="d.icetranCostCents/100" (input)="patchCatalog({icetranCostCents: centsFromInput($any($event.target).value)})"></label>
+    <label>Comissão (R$)<input type="number" min="0" step="0.01" [value]="d.commissionCents/100" (input)="patchCatalog({commissionCents: centsFromInput($any($event.target).value)})"></label></div>
+    <label>UF (vazio = a confirmar)<input maxlength="2" [value]="d.state" (input)="patchCatalog({state:$any($event.target).value})"></label>
+    <label>Código oficial ICETRAN<input [value]="d.officialCode" (input)="patchCatalog({officialCode:$any($event.target).value})"></label>
+    <label>Imagem local do curso<input [value]="d.image" (input)="patchCatalog({image:$any($event.target).value})"></label>
+    <label><input type="checkbox" [checked]="d.enabled" (change)="patchCatalog({enabled:$any($event.target).checked})"> Habilitar ofertas de teste</label>
+    <p>Margem bruta: <strong>{{money((d.amountCents-d.icetranCostCents-d.commissionCents)/100)}}</strong> · {{d.amountCents>0?((d.amountCents-d.icetranCostCents-d.commissionCents)/d.amountCents*100 | number:'1.0-1'):0}}%</p>
+    <button class="primary-button" [disabled]="busy()" (click)="saveCatalog()">Salvar configuração</button> <button class="secondary-button" (click)="catalogDraft.set(null)">Cancelar</button>}
+    </section><section class="course-grid">@for(c of adminCatalog();track c.id){<article class="content-card"><div class="eyebrow">{{c.enabled?'HABILITADO':'DESABILITADO'}} · HOMOLOGAÇÃO</div><h2>{{c.title}}</h2><p>{{c.state||'UF a confirmar'}} · {{c.officialCode||'Código oficial pendente'}}</p><p>Preço: {{money(c.amountCents/100)}} · Comissão: {{money(c.commissionCents/100)}}</p><p>Custo: {{money(c.icetranCostCents/100)}} · Margem: {{money((c.amountCents-c.icetranCostCents-c.commissionCents)/100)}}</p><button class="small-button" (click)="editCatalog(c)">Configurar curso</button></article>}@empty{<p>Nenhum curso carregado.</p>}</section>
     }
 
     @if (section() === "sales") {
@@ -327,7 +337,7 @@
                 <tbody>
                     @for (order of courseOrders.orders(); track order.id) {
                     <tr>
-                        <td>{{ order.id.slice(0, 12) }}</td>
+                        <td>{{ order.id.slice(0, 12) }}<br>{{order.studentName}}<br>{{order.studentPhone}}</td>
                         <td>{{ partnerName(order.partnerId) }}</td>
                         <td>{{ order.courseTitle }}</td>
                         <td>{{ order.amountCents / 100 | currency:'BRL' }}</td>
@@ -338,10 +348,10 @@
                             <span class="status-pill">{{ order.paymentStatus }}</span>
                             }
                         </td>
-                        <td>{{ order.enrollmentStatus }}</td>
+                        <td>{{ label(order.enrollmentStatus) }}</td>
                         <td>
                             @if (order.paymentStatus === 'paid' && order.environment === 'sandbox') {
-                              <span class="status-pill is-active">Teste confirmado pelo cliente</span>
+                              <span class="status-pill is-active">Teste confirmado pelo cliente</span> @if(order.enrollmentStatus!=='simulated_confirmed'){<button class="small-button" (click)="testEnrollment(order.id)">Simular matrícula</button>} @if(partnerNotice(order);as link){<a class="small-button" [href]="link" target="_blank" rel="noopener noreferrer">Avisar parceiro</a>} <button class="small-button" (click)="copyStudentNotice(order)">Copiar aviso aluno</button>
                             } @else {
                               <span class="status-pill">Aguardando cliente</span>
                             }
@@ -363,6 +373,9 @@
 
 
     @if (section() === "commissions") {
+    <section class="content-card"><h2>Financeiro de homologação</h2><p>Comissões simuladas: {{simulatedCommission | currency:'BRL'}}</p><p>Custo ICETRAN registrado nos pedidos carregados: {{testCost | currency:'BRL'}}</p><p>Repasses diários e fechamento mensal: planejamento, sem transferência real.</p><button class="small-button" (click)="refreshCourseOrders()">Atualizar pedidos</button></section>
+
+    <section class="content-card"><h2>Prévia de fechamento — somente homologação</h2><p>Base: pedidos carregados (até 100). Não representa saldo a pagar, não gera lote nem transferência. Datas de confirmação em Brasília.</p><label>Dia <input type="date" [value]="financeDay()" (input)="financeDay.set($any($event.target).value)"></label>@for(r of dailyRows;track r.name){<p>{{r.name}} · {{r.count}} pedido(s) · {{money(r.total)}}</p>}@empty{<p>Nenhum pagamento simulado no dia.</p>}<label>Mês <input type="month" [value]="financeMonth()" (input)="financeMonth.set($any($event.target).value)"></label><p>{{monthOrders.length}} pedidos · ICETRAN: {{money(monthCost)}}</p>@if(!missingCost){<p>Margem bruta antes de taxas e impostos: {{money(monthGross)}}</p>}@else{<p>Margem indisponível: há pedidos sem custo registrado.</p>}@if(missingDate){<p>{{missingDate}} pedido(s) sem data de pagamento, excluídos da prévia.</p>}</section>
     <div class="page-heading">
         <div>
             <div class="eyebrow">FINANCEIRO</div>

@@ -1,0 +1,96 @@
+<main class="detail-page">
+  @if (course(); as c) {
+  <section class="detail-hero">
+    <div class="wrap detail-grid">
+      <div class="detail-copy">
+        <a routerLink="/educacao-no-transito" fragment="catalogo" class="back">← VOLTAR AO CATÁLOGO</a>
+        <span class="kicker">EDUCAÇÃO NO TRÂNSITO / {{ c.category.toUpperCase() }}</span>
+        <h1>{{ c.title }}</h1>
+        <p class="hero-summary">{{ info().summary || c.description }}</p>
+        <div class="tags">
+          <span>{{ c.hours ? c.hours + ' HORAS-AULA*' : 'CARGA HORÁRIA SOB CONSULTA' }}</span>
+          <span>CONSULTE A MODALIDADE</span>
+        </div>
+        <a class="btn" [routerLink]="saleLink()" [queryParams]="{ curso: c.id }">Quero vender este curso
+          <span>↗</span></a>
+        <small>* Carga horária, modalidade e disponibilidade devem ser confirmadas para a oferta e o estado.</small>
+      </div>
+      <div class="hero-media"><img [src]="c.image" [alt]="c.title" /></div>
+    </div>
+  </section>
+
+  <section class="detail-section detail-about">
+    <div class="wrap">
+      <div class="section-heading">
+        <div><span class="kicker">01 / SOBRE A FORMAÇÃO</span>
+          <h2>Conhecimento que abre <em>novas oportunidades.</em></h2>
+        </div>
+        <p>{{ c.description }}</p>
+      </div>
+      <div class="about-grid">
+        <article class="content-card curriculum-card">
+          <span class="card-index">CONTEÚDO PROGRAMÁTICO</span>
+          <h3>O que o aluno vai estudar</h3>
+          <ul class="accent-list">@for (item of info().curriculum || []; track item) { <li>{{ item }}</li> }</ul>
+          <p class="small">Conteúdos orientativos. A ementa definitiva é a disponibilizada pelo ICETRAN na oferta
+            correspondente.</p>
+        </article>
+        <div class="info-stack">
+          <article class="content-card"><span class="card-index">PÚBLICO-ALVO</span>
+            <h3>Para quem é indicado?</h3>
+            <p>{{ c.audience }}</p>
+          </article>
+          <article class="content-card"><span class="card-index">REQUISITOS</span>
+            <h3>Antes de indicar, confira</h3>
+            <ul class="accent-list">@for (r of c.requirements; track r) { <li>{{ r }}</li> }</ul>
+            <p class="small">{{ info().caution }}</p>
+          </article>
+          <article class="content-card"><span class="card-index">BENEFÍCIOS</span>
+            <h3>Mais preparo para atuar melhor</h3>
+            <ul class="accent-list">@for (b of c.benefits; track b) { <li>{{ b }}</li> }</ul>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="detail-section detail-process">
+    <div class="wrap">
+      <div class="section-heading">
+        <div><span class="kicker">02 / PARA O PARCEIRO</span>
+          <h2>Simples de indicar. <em>Fácil de acompanhar.</em></h2>
+        </div>
+        <p>Da escolha do curso ao acompanhamento comercial, veja como funciona o processo de indicação na Sexta Marcha.
+        </p>
+      </div>
+      <div class="steps">@for (step of info().steps || []; track step; let i = $index) { <div class="step"><b>{{ (i +
+            1).toString().padStart(2, '0') }}</b>
+          <p>{{ step }}</p>
+        </div> }</div>
+      <p class="process-note">As condições comerciais, o registro das vendas e as comissões dependem da disponibilidade
+        e da homologação operacional de cada oferta.</p>
+    </div>
+  </section>
+
+  <section class="detail-section detail-conversion">
+    <div class="wrap conversion-grid">
+      <div><span class="kicker">03 / SUA PRÓXIMA OPORTUNIDADE</span>
+        <h2>Seu próximo atendimento pode <em>virar negócio.</em></h2>
+        <p>Escolha este curso e entre no portal para continuar o atendimento. Consulte as condições de indicação e
+          comissão aplicáveis ao seu cadastro.</p>
+        <p class="small">O cadastro e a seleção do curso estão disponíveis. Pedidos, pagamentos e comissões dependem da
+          homologação da oferta e das integrações operacionais.</p>
+      </div>
+      <div class="conversion-action"><a class="btn" [routerLink]="saleLink()" [queryParams]="{ curso: c.id }">Quero
+          vender este curso <span>↗</span></a><a class="secondary-link" routerLink="/educacao-no-transito"
+          fragment="catalogo">Ver outros cursos →</a></div>
+    </div>
+  </section>
+  } @else {
+  <section class="detail-section detail-not-found">
+    <div class="wrap">
+      <h1>Curso não encontrado</h1><a routerLink="/educacao-no-transito">Voltar ao catálogo →</a>
+    </div>
+  </section>
+  }
+</main>

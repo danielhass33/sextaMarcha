@@ -1,0 +1,4 @@
+# Etapa 12
+Páginas estáticas públicas em public, copiadas pelo build Angular, sem depender do fallback SPA. Links no rodapé e cadastro.
+Antes de publicar, confirme identidade jurídica do controlador, canal de privacidade, práticas de retenção e compartilhamento; revise os textos com responsável jurídico e substitua a ressalva de identificação na política. O WhatsApp oficial foi usado como canal provisório, confirme que atende solicitações.
+Execute npm ci e npm run build na raiz. Publique frontend pelo fluxo GitHub Pages existente. Confira HTTP 200 e conteúdo em janela anônima nas URLs /sextaMarcha/privacidade/index.html, /sextaMarcha/termos-de-uso/index.html e /sextaMarcha/exclusao-de-dados/index.html. Não precisa redeploy de functions. Configuração local WhatsApp restaurada conforme último deploy, sem secrets. Build não executado aqui.

@@ -1,6 +1,7 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { createHash, randomBytes } from "node:crypto";
+import { resolveOffer } from "./commercial-offers";
 import { getActiveOffer } from "./course-offers";
 
 const db = getFirestore();
@@ -80,26 +81,26 @@ export const createTestCourseOrder = onCall(
     maxInstances: 10,
   },
   async (request) => {
-    if (!request.auth) {
-      throw new HttpsError("unauthenticated", "Faça login.");
-    }
-
-    const uid = request.auth.uid;
-    const profile = await authorizedUser(uid);
-
-    if (profile["role"] !== "partner") {
-      throw new HttpsError(
-        "permission-denied",
-        "Apenas parceiros podem iniciar vendas.",
-      );
-    }
-
     const input = obj(request.data);
     const student = obj(input["student"]);
     const address = obj(student["address"]);
-
     const requestId = text(input["requestId"], 80);
-    const courseId = text(input["courseId"], 80);
+    let uid: string;
+    let courseId: string;
+    let financial: Record<string, unknown> = {};
+    const token = text(input["offerToken"], 64);
+    if (token) {
+      const link = await resolveOffer(token);
+      uid = link.partnerId;
+      courseId = link.courseId;
+      financial = { commissionCents: link.commissionCents, icetranCostCents: link.icetranCostCents, offerLinkId: link.id, amountCents: link.amountCents };
+    } else {
+      if (!request.auth) throw new HttpsError("unauthenticated", "Faça login.");
+      uid = request.auth.uid;
+      const profile = await authorizedUser(uid);
+      if (profile["role"] !== "partner") throw new HttpsError("permission-denied", "Apenas parceiros podem iniciar vendas.");
+      courseId = text(input["courseId"], 80);
+    }
 
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestId)) {
       throw new HttpsError(
@@ -110,7 +111,7 @@ export const createTestCourseOrder = onCall(
 
     const offer = getActiveOffer(courseId);
 
-    if (!offer || offer.environment !== "sandbox") {
+    if (!offer || offer.environment !== "sandbox" || (!token && offer.id.startsWith("demo-"))) {
       throw new HttpsError(
         "failed-precondition",
         "Oferta indisponível para homologação.",
@@ -140,30 +141,12 @@ export const createTestCourseOrder = onCall(
       birthDate.toISOString().slice(0, 10) === birth &&
       birthDate.getTime() < Date.now();
 
-    if (
-      fullName.length < 3 ||
-      !validCpf(cpf) ||
-      !birthValid ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !/^\d{10,13}$/.test(phone) ||
-      !/^\d{9,12}$/.test(cnh) ||
-      !["A", "B", "AB", "C", "D", "E", "AC", "AD", "AE"].includes(category) ||
-      !/^\d{8}$/.test(zipCode) ||
-      !street ||
-      !number ||
-      !district ||
-      !city ||
-      !/^[A-Z]{2}$/.test(state) ||
-      input["consent"] !== true
-    ) {
-      throw new HttpsError(
-        "invalid-argument",
-        "Confira os dados do aluno, CNH e endereço.",
-      );
-    }
+    const checks: [boolean,string][] = [[fullName.length>=3,'Nome completo'],[validCpf(cpf),'CPF'],[birthValid,'Nascimento'],[/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'E-mail'],[/^\d{10,13}$/.test(phone),'WhatsApp'],[/^\d{9,12}$/.test(cnh),'CNH'],[['A','B','AB','C','D','E','AC','AD','AE'].includes(category),'Categoria CNH'],[/^\d{8}$/.test(zipCode),'CEP'],[!!street,'Rua'],[!!number,'Número'],[!!district,'Bairro'],[!!city,'Cidade'],[/^[A-Z]{2}$/.test(state),'UF'],[input['consent']===true,'Consentimento']];
+    const invalid=checks.filter(([ok])=>!ok).map(([,label])=>label);
+    if(invalid.length) throw new HttpsError('invalid-argument','Confira: '+invalid.join(', ')+'.');
 
     const orderId = createHash("sha256")
-      .update(`${uid}:${requestId}`)
+      .update(`${uid}:${token}:${requestId}`)
       .digest("hex");
 
     const orderRef = db.collection("orders").doc(orderId);
@@ -223,6 +206,7 @@ export const createTestCourseOrder = onCall(
         referenceCode: offer.referenceCode,
         integration: offer.integration,
         amountCents: offer.priceCents,
+        ...financial,
         currency: offer.currency,
         offerState: offer.state,
         offerVersion: 1,
@@ -283,11 +267,13 @@ export const listCourseOrders = onCall(
           courseId: data["courseId"],
           courseTitle: data["courseTitle"],
           amountCents: data["amountCents"],
-          commissionCents: data["paymentStatus"] === "paid" && data["environment"] === "sandbox" ? Math.round(Number(data["amountCents"] ?? 0) * 0.1) : 0,
+          commissionCents: data["paymentStatus"] === "paid" && data["environment"] === "sandbox" ? (data["commissionCents"] ?? Math.round(Number(data["amountCents"] ?? 0) * 0.1)) : 0,
+          icetranCostCents: data["icetranCostCents"] ?? null,
           paymentStatus: data["paymentStatus"],
           enrollmentStatus: data["enrollmentStatus"],
           gateway: data["gateway"],
           environment: data["environment"],
+          paidAt: data["paymentConfirmedAt"]?.toDate?.()?.toISOString?.() ?? null,
           createdAt: data["createdAt"]?.toDate?.()?.toISOString?.() ?? null,
         };
       }),

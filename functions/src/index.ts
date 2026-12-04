@@ -184,3 +184,9 @@ export { simulateCoursePayment } from "./payment-simulator";
 export { listCourseOffers } from "./course-catalog";
 export {getPublicCheckout, confirmSandboxCheckout} from "./checkout";
 export {renewCheckoutLink} from "./course-orders";
+
+export { registerPendingPartner, releasePartnerPortal, updatePartnerRelationship, resendPartnerWelcome, createPartnerCourseRequest } from './partner-onboarding';
+export { createCommercialOffer, getCommercialOffer, savePartnerFinance, confirmTestEnrollment } from './commercial-offers';
+export { listAdminCatalog, saveAdminCatalog } from './admin-catalog';
+
+export { sendWhatsAppTest, whatsappWebhook } from "./whatsapp";

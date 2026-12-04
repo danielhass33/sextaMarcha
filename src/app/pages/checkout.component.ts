@@ -16,7 +16,7 @@ type CheckoutInfo = {
 };
 @Component({
   standalone: true,
-  imports: [CurrencyPipe, RouterLink],
+  imports: [CurrencyPipe],
   templateUrl: "./checkout.component.html",
   styleUrl: "./checkout.component.css",
 })

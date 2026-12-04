@@ -35,6 +35,7 @@ export class PortalComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private routeSubscription?: Subscription;
+  private courseQuerySubscription?: Subscription;
   readonly checkoutUrl = signal("");
   readonly checkoutCopied = signal(false);
   private readonly routeMap: Record<string, DashboardSection> = {
@@ -46,15 +47,25 @@ export class PortalComponent implements OnInit, OnDestroy {
     estabelecimento: "business",
   };
   ngOnInit() {
+    this.courseQuerySubscription = this.route.queryParamMap.subscribe(params => {
+      const requested = params.get("curso");
+      const match = courses.find(c => c.id === requested);
+      if (match) {
+        this.selectedCourse.set(match);
+        this.saleStep.set("details");
+        this.section.set("new-sale");
+      }
+    });
     this.routeSubscription = this.route.paramMap.subscribe((params) => {
       const section = this.routeMap[params.get("section") ?? ""] ?? "overview";
-      this.section.set(section);
+      this.section.set(params.get("section") === "nova-venda" ? "new-sale" : section);
       if (["sales", "customers", "overview", "commissions"].includes(section))
         void this.refreshCourseOrders();
     });
   }
   ngOnDestroy() {
     this.routeSubscription?.unsubscribe();
+    this.courseQuerySubscription?.unsubscribe();
   }
   private go(section: DashboardSection) {
     const slug = Object.keys(this.routeMap).find(

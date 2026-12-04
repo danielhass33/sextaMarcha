@@ -9,6 +9,7 @@ export interface CourseOrderSummary {
   studentEmail: string;
   studentPhone: string;
   commissionCents: number;
+  icetranCostCents?: number | null;
   courseId: string;
   courseTitle: string;
   amountCents: number;
@@ -17,6 +18,7 @@ export interface CourseOrderSummary {
   gateway: string;
   environment: string;
   createdAt: string | null;
+  paidAt?: string | null;
 }
 
 export interface StudentOrderInput {
