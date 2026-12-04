@@ -161,7 +161,7 @@ export const courses: Course[] = [
       "Verificar exigências do órgão de trânsito competente",
     ],
     notes: "Condições, aceitação e procedimentos variam por estado.",
-    offers: ["118sc-icetran"],
+    offers: ["rci-4201"],
   },
   {
     id: "preventiva",

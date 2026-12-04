@@ -19,22 +19,6 @@ function digits(value: string): string {
   return value.replace(/\D/g, "");
 }
 
-function localAccess(email: string, document: string) {
-  const tail = (digits(document).slice(-6) || "000000").padStart(6, "0");
-  const login =
-    email
-      .trim()
-      .toLowerCase()
-      .split("@")[0]
-      .replace(/[^a-z0-9.]/g, "") || "aluno";
-  return {
-    matricula: `118${tail}`,
-    login,
-    password: `Aula${tail}`,
-    portalUrl: "https://aularemota.icetran.com.br/",
-  };
-}
-
 function validCpf(value: string): boolean {
   const cpf = digits(value);
   if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -79,12 +63,6 @@ export class CheckoutComponent {
   readonly step = signal<CheckoutStep>("cadastro");
   readonly error = signal("");
   readonly prepared = signal<MatriculaEnvelope | null>(null);
-  readonly access = signal<{
-    matricula: string;
-    login: string;
-    password: string;
-    portalUrl: string;
-  } | null>(null);
   /** O clique não grava o pedido como pago. */
   readonly orderMarkedPaid = false;
   consent = false;
@@ -127,7 +105,6 @@ export class CheckoutComponent {
   backToCadastro() {
     this.error.set("");
     this.prepared.set(null);
-    this.access.set(null);
     this.step.set("cadastro");
   }
 
@@ -138,16 +115,21 @@ export class CheckoutComponent {
       return;
     }
     this.persistCadastro();
-    const envelope = buildMatriculaEnvelope(this.student, this.course, {
-      rg: this.rg,
-      renach: this.renach,
-    });
+    let envelope: MatriculaEnvelope;
+    try {
+      envelope = buildMatriculaEnvelope(this.student, this.course, {
+        rg: this.rg,
+        renach: this.renach,
+      });
+    } catch {
+      this.error.set("Não foi possível concluir.");
+      return;
+    }
     if (matriculaHasFinanceiro(envelope)) {
       this.error.set("Não foi possível concluir.");
       return;
     }
     this.prepared.set(envelope);
-    this.access.set(localAccess(this.student.email, this.student.document));
     this.error.set("");
     this.step.set("retorno");
   }

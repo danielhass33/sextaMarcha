@@ -1,19 +1,19 @@
-import { EnrollmentCourse } from "../models/enrollment.model";
+import type { EnrollmentCourse } from "../models/enrollment.model";
 
 export const ICETRAN_TEST_COURSE: EnrollmentCourse = {
-  id: "118sc-icetran",
+  id: "rci-4201",
 
-  title: "Curso de Reciclagem para Condutores Infratores | Santa Catarina",
+  title: "Curso de Reciclagem para Condutores Infratores",
 
-  referenceCode: "118sc-icetran",
+  referenceCode: "rci-4201",
 
   priceCents: 12000,
 
   integration: {
-    idoferta: "198",
+    idoferta: "204",
     idcurso: "118",
-    idcfc: "1647",
-    idturma: "676",
-    idatendente: "2",
+    idcfc: "4201",
+    idturma: "682",
+    idatendente: "7",
   },
 };

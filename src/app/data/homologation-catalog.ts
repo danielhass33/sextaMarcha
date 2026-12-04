@@ -2,7 +2,7 @@ import { courses, Course } from "./courses";
 import { ICETRAN_TEST_COURSE } from "./icetran-test-course";
 import { EnrollmentCourse } from "../models/enrollment.model";
 
-/** Ofertas que já estão no código. O catálogo real da ICETRAN não foi recebido. */
+/** Oferta da escola 4201 que o manual lista e que já tem preço nosso. */
 export const KNOWN_OFFERS: readonly EnrollmentCourse[] = [ICETRAN_TEST_COURSE];
 
 export interface CatalogCourse {
