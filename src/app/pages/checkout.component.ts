@@ -63,6 +63,7 @@ export class CheckoutComponent {
   readonly step = signal<CheckoutStep>("cadastro");
   readonly error = signal("");
   readonly prepared = signal<MatriculaEnvelope | null>(null);
+  readonly acesso = signal("");
   /** O clique não grava o pedido como pago. */
   readonly orderMarkedPaid = false;
   private enviando = false;
@@ -106,6 +107,7 @@ export class CheckoutComponent {
   backToCadastro() {
     this.error.set("");
     this.prepared.set(null);
+    this.acesso.set("");
     this.step.set("cadastro");
   }
 
@@ -141,12 +143,15 @@ export class CheckoutComponent {
       });
       const payload = (await response.json().catch(() => null)) as {
         http?: unknown;
+        acesso?: unknown;
       } | null;
       const http = typeof payload?.http === "number" ? payload.http : 0;
-      if (http !== 201) {
+      const acesso = typeof payload?.acesso === "string" ? payload.acesso : "";
+      if (http !== 201 || !acesso) {
         this.error.set("Não foi possível concluir.");
         return;
       }
+      this.acesso.set(acesso);
       this.error.set("");
       this.step.set("retorno");
     } catch {
