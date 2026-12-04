@@ -1,9 +1,10 @@
 /**
  * Recebe a matrícula só depois do pagamento simulado.
- * A credencial fica no ambiente. A resposta leva só o HTTP e o código de acesso.
+ * O mock não segue para o Oráculo. A resposta leva só o HTTP e o código de acesso.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
+import { pagamentoMockAceito } from "./pagamento-mock.ts";
 import {
   credencialDoAmbiente,
   enviarMatricula,
@@ -34,12 +35,20 @@ function codigoDeAcesso(body: unknown): string {
 export async function tratarMatricula(
   body: unknown,
 ): Promise<{ http: number; acesso: string }> {
-  if (!body || typeof body !== "object" || matriculaHasFinanceiro(body)) {
+  if (!body || typeof body !== "object" || Array.isArray(body) || matriculaHasFinanceiro(body)) {
+    return { http: 422, acesso: "" };
+  }
+  const pedido = body as { pagamento?: unknown; matriculas?: MatriculaBody["matriculas"] };
+  if (!pagamentoMockAceito(pedido.pagamento) || !pedido.matriculas) {
+    return { http: 422, acesso: "" };
+  }
+  const matricula: MatriculaBody = { matriculas: pedido.matriculas };
+  if (matriculaHasFinanceiro(matricula)) {
     return { http: 422, acesso: "" };
   }
   const credencial = credencialDoAmbiente();
   if (!credencial) return { http: 503, acesso: "" };
-  const resultado = await enviarMatricula(body as MatriculaBody, credencial);
+  const resultado = await enviarMatricula(matricula, credencial);
   const acesso = resultado.status === 201 ? codigoDeAcesso(resultado.body) : "";
   return { http: resultado.status, acesso };
 }

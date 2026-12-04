@@ -123,11 +123,13 @@
 
     <section class="checkout-card pay-card">
       <h2>{{ course.title }}</h2>
-      @if (course.priceCents != null) {
       <div class="price-line total">
-        <span>Total</span>
-        <strong>{{ course.priceCents / 100 | currency: "BRL" }}</strong>
+        <span>Valor simulado</span>
+        <strong>{{ valorMockCentavos / 100 | currency: "BRL" }}</strong>
       </div>
+      <p class="sandbox">Pagamento simulado</p>
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
       }
       <button type="button" class="pay" (click)="confirmMockPayment()">Pagar →</button>
       <button type="button" class="text-button" (click)="backToCadastro()">Voltar</button>
