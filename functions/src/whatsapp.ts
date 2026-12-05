@@ -50,6 +50,21 @@ export const sendWhatsAppTest=onCall({region,enforceAppCheck:true,secrets:[token
   if(typeof uid!=='string'||!uid||uid.includes('/')) throw new HttpsError('invalid-argument','Parceiro inválido.');
   return {status:await sendPartnerWhatsApp(uid,true)};
 });
+export const sendCommercialWhatsApp=onCall({region,enforceAppCheck:true,secrets:[token]},async request=>{
+  await requireMaster(request.auth?.uid);
+  const uid=request.data?.partnerId, body=request.data?.message;
+  if(typeof uid!=='string'||!uid||uid.includes('/')||typeof body!=='string'||!body.trim()||body.length>4096) throw new HttpsError('invalid-argument','Mensagem inválida.');
+  const p=(await db().collection('partners').doc(uid).get()).data();
+  if(p?.role!=='partner'||p.whatsappConsent!==true||!/^\d{10,11}$/.test(p.phone||'')) throw new HttpsError('failed-precondition','Parceiro sem consentimento ou telefone válido.');
+  if(enabled.value()!=='true') throw new HttpsError('failed-precondition','WhatsApp desabilitado.');
+  const response=await fetch(`https://graph.facebook.com/v25.0/${phoneId.value()}/messages`,{method:'POST',headers:{Authorization:`Bearer ${token.value()}`,'Content-Type':'application/json'},body:JSON.stringify({messaging_product:'whatsapp',to:'55'+p.phone,type:'text',text:{body}}),signal:AbortSignal.timeout(15000)});
+  const result=await response.json() as {messages?:{id:string}[];error?:{code:number}};
+  const id=result.messages?.[0]?.id;
+  if(!response.ok||!id) throw new HttpsError('failed-precondition','Meta não aceitou o envio. Confira a janela de atendimento.');
+  const ref=db().collection('whatsappEvents').doc(id);
+  await db().runTransaction(async tx=>{const old=(await tx.get(ref)).data();tx.set(ref,{partnerId:uid,key:'commercial',status:old?.status||'accepted',body,createdAt:FieldValue.serverTimestamp()},{merge:true});});
+  return {status:'accepted'};
+});
 export const whatsappWebhook=onRequest({region,secrets:[verify,appSecret]},async(req,res)=>{
   if(req.method==='GET') {
     if(req.query['hub.mode']==='subscribe'&&req.query['hub.verify_token']===verify.value()){res.status(200).send(String(req.query['hub.challenge']||''));return;}

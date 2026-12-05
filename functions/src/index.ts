@@ -189,4 +189,4 @@ export { registerPendingPartner, releasePartnerPortal, updatePartnerRelationship
 export { createCommercialOffer, getCommercialOffer, savePartnerFinance, confirmTestEnrollment } from './commercial-offers';
 export { listAdminCatalog, saveAdminCatalog } from './admin-catalog';
 
-export { sendWhatsAppTest, whatsappWebhook } from "./whatsapp";
+export { sendWhatsAppTest, sendCommercialWhatsApp, whatsappWebhook } from "./whatsapp";

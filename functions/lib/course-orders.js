@@ -4,6 +4,7 @@ exports.renewCheckoutLink = exports.listCourseOrders = exports.createTestCourseO
 const https_1 = require("firebase-functions/v2/https");
 const firestore_1 = require("firebase-admin/firestore");
 const node_crypto_1 = require("node:crypto");
+const commercial_offers_1 = require("./commercial-offers");
 const course_offers_1 = require("./course-offers");
 const db = (0, firestore_1.getFirestore)();
 const region = "southamerica-east1";
@@ -63,24 +64,34 @@ exports.createTestCourseOrder = (0, https_1.onCall)({
     enforceAppCheck: true,
     maxInstances: 10,
 }, async (request) => {
-    if (!request.auth) {
-        throw new https_1.HttpsError("unauthenticated", "Faça login.");
-    }
-    const uid = request.auth.uid;
-    const profile = await authorizedUser(uid);
-    if (profile["role"] !== "partner") {
-        throw new https_1.HttpsError("permission-denied", "Apenas parceiros podem iniciar vendas.");
-    }
     const input = obj(request.data);
     const student = obj(input["student"]);
     const address = obj(student["address"]);
     const requestId = text(input["requestId"], 80);
-    const courseId = text(input["courseId"], 80);
+    let uid;
+    let courseId;
+    let financial = {};
+    const token = text(input["offerToken"], 64);
+    if (token) {
+        const link = await (0, commercial_offers_1.resolveOffer)(token);
+        uid = link.partnerId;
+        courseId = link.courseId;
+        financial = { commissionCents: link.commissionCents, icetranCostCents: link.icetranCostCents, offerLinkId: link.id, amountCents: link.amountCents };
+    }
+    else {
+        if (!request.auth)
+            throw new https_1.HttpsError("unauthenticated", "Faça login.");
+        uid = request.auth.uid;
+        const profile = await authorizedUser(uid);
+        if (profile["role"] !== "partner")
+            throw new https_1.HttpsError("permission-denied", "Apenas parceiros podem iniciar vendas.");
+        courseId = text(input["courseId"], 80);
+    }
     if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestId)) {
         throw new https_1.HttpsError("invalid-argument", "Identificação da solicitação inválida.");
     }
     const offer = (0, course_offers_1.getActiveOffer)(courseId);
-    if (!offer || offer.environment !== "sandbox") {
+    if (!offer || offer.environment !== "sandbox" || (!token && offer.id.startsWith("demo-"))) {
         throw new https_1.HttpsError("failed-precondition", "Oferta indisponível para homologação.");
     }
     const fullName = text(student["fullName"], 120);
@@ -102,24 +113,12 @@ exports.createTestCourseOrder = (0, https_1.onCall)({
         !Number.isNaN(birthDate.getTime()) &&
         birthDate.toISOString().slice(0, 10) === birth &&
         birthDate.getTime() < Date.now();
-    if (fullName.length < 3 ||
-        !validCpf(cpf) ||
-        !birthValid ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-        !/^\d{10,13}$/.test(phone) ||
-        !/^\d{9,12}$/.test(cnh) ||
-        !["A", "B", "AB", "C", "D", "E", "AC", "AD", "AE"].includes(category) ||
-        !/^\d{8}$/.test(zipCode) ||
-        !street ||
-        !number ||
-        !district ||
-        !city ||
-        !/^[A-Z]{2}$/.test(state) ||
-        input["consent"] !== true) {
-        throw new https_1.HttpsError("invalid-argument", "Confira os dados do aluno, CNH e endereço.");
-    }
+    const checks = [[fullName.length >= 3, 'Nome completo'], [validCpf(cpf), 'CPF'], [birthValid, 'Nascimento'], [/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'E-mail'], [/^\d{10,13}$/.test(phone), 'WhatsApp'], [/^\d{9,12}$/.test(cnh), 'CNH'], [['A', 'B', 'AB', 'C', 'D', 'E', 'AC', 'AD', 'AE'].includes(category), 'Categoria CNH'], [/^\d{8}$/.test(zipCode), 'CEP'], [!!street, 'Rua'], [!!number, 'Número'], [!!district, 'Bairro'], [!!city, 'Cidade'], [/^[A-Z]{2}$/.test(state), 'UF'], [input['consent'] === true, 'Consentimento']];
+    const invalid = checks.filter(([ok]) => !ok).map(([, label]) => label);
+    if (invalid.length)
+        throw new https_1.HttpsError('invalid-argument', 'Confira: ' + invalid.join(', ') + '.');
     const orderId = (0, node_crypto_1.createHash)("sha256")
-        .update(`${uid}:${requestId}`)
+        .update(`${uid}:${token}:${requestId}`)
         .digest("hex");
     const orderRef = db.collection("orders").doc(orderId);
     const studentRef = db.collection("students").doc(orderId);
@@ -174,6 +173,7 @@ exports.createTestCourseOrder = (0, https_1.onCall)({
             referenceCode: offer.referenceCode,
             integration: offer.integration,
             amountCents: offer.priceCents,
+            ...financial,
             currency: offer.currency,
             offerState: offer.state,
             offerVersion: 1,
@@ -207,19 +207,29 @@ exports.listCourseOrders = (0, https_1.onCall)({
         ? ordersRef.limit(100)
         : ordersRef.where("partnerId", "==", uid).limit(100);
     const snapshot = await queryRef.get();
+    const studentSnaps = snapshot.docs.length
+        ? await db.getAll(...snapshot.docs.map((doc) => db.collection("students").doc(doc.id)))
+        : [];
+    const studentsById = new Map(studentSnaps.map((doc) => [doc.id, doc.data()]));
     return {
         orders: snapshot.docs.map((doc) => {
             const data = doc.data();
             return {
                 id: doc.id,
                 partnerId: data["partnerId"],
+                studentName: studentsById.get(doc.id)?.["fullName"] ?? "Aluno não identificado",
+                studentEmail: studentsById.get(doc.id)?.["email"] ?? "",
+                studentPhone: studentsById.get(doc.id)?.["phone"] ?? "",
                 courseId: data["courseId"],
                 courseTitle: data["courseTitle"],
                 amountCents: data["amountCents"],
+                commissionCents: data["paymentStatus"] === "paid" && data["environment"] === "sandbox" ? (data["commissionCents"] ?? Math.round(Number(data["amountCents"] ?? 0) * 0.1)) : 0,
+                icetranCostCents: data["icetranCostCents"] ?? null,
                 paymentStatus: data["paymentStatus"],
                 enrollmentStatus: data["enrollmentStatus"],
                 gateway: data["gateway"],
                 environment: data["environment"],
+                paidAt: data["paymentConfirmedAt"]?.toDate?.()?.toISOString?.() ?? null,
                 createdAt: data["createdAt"]?.toDate?.()?.toISOString?.() ?? null,
             };
         }),
@@ -236,7 +246,8 @@ exports.renewCheckoutLink = (0, https_1.onCall)({ region, enforceAppCheck: true,
     const order = await db.collection("orders").doc(orderId).get();
     if (!order.exists ||
         order.data()?.["partnerId"] !== request.auth.uid ||
-        order.data()?.["environment"] !== "sandbox")
+        order.data()?.["environment"] !== "sandbox" ||
+        order.data()?.["paymentStatus"] !== "pending")
         throw new https_1.HttpsError("permission-denied", "Pedido indisponível.");
     const token = (0, node_crypto_1.randomBytes)(32).toString("hex");
     const hash = (0, node_crypto_1.createHash)("sha256").update(token).digest("hex");

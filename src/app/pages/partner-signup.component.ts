@@ -15,7 +15,7 @@ export class PartnerSignupComponent {
   try {
    const result=await httpsCallable<unknown,{ok:boolean;groupUrl:string;welcomeEmail?:string}>(functions,'registerPendingPartner')({name:this.name,business:this.business,cnpj:this.cnpj,crdd:this.crdd,phone:this.phone,city:this.city,email:this.email,consent:this.consent,whatsappConsent:this.whatsappConsent});
    if (!result.data.ok) throw new Error('Cadastro não confirmado');
-   this.welcomeEmail.set(result.data.welcomeEmail ?? 'unknown'); this.groupUrl.set(result.data.groupUrl); this.success.set('Solicitação recebida! Aguarde o contato da nossa equipe para a ativação comercial.');
+   this.welcomeEmail.set(result.data.welcomeEmail ?? 'unknown'); this.groupUrl.set('https://chat.whatsapp.com/Gu5Pa1Sbd6wH3O8gRw0Czu'); this.success.set('Solicitação recebida! Aguarde o contato da nossa equipe para a ativação comercial.');
   } catch(e:unknown){this.error.set((e as {code?:string}).code==='functions/already-exists'?'Email já cadastrado':(e as {code?:string}).code==='functions/invalid-argument'?'Confira os dados obrigatórios, incluindo WhatsApp com DDD.':'Não foi possível concluir. Tente novamente ou fale com nossa equipe.');}
   finally{this.busy.set(false);}
  }

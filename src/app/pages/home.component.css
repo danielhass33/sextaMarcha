@@ -2005,3 +2005,9 @@
     margin-inline: auto;
   }
 }
+
+/* Foco comercial: despachantes e educação */
+.sm-partner-focus,.sm-education-focus{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+.sm-partner-focus>img,.sm-education-focus>img{width:100%;height:clamp(280px,34vw,440px);object-fit:cover;border-radius:18px;display:block}
+.sm-partner-copy h2{font-size:clamp(32px,4vw,58px);line-height:1.08;letter-spacing:-.045em;margin:18px 0}.sm-partner-copy p{line-height:1.65}.sm-partner-copy ul{list-style:none;padding:0;margin:24px 0;display:grid;gap:12px}.sm-partner-copy li:before{content:'✓';color:#ff3b0a;font-weight:900;margin-right:12px}.sm-partner-copy .sm-new-primary{display:inline-flex;margin-top:12px}.sm-new-home .sm-new-solutions{background:#151515;color:#fff}.sm-education-focus p,.sm-education-focus .sm-commission-static span{color:#ddd}.sm-commission-static{display:flex;align-items:center;gap:20px;border-top:1px solid #444;border-bottom:1px solid #444;padding:16px 0}.sm-commission-static strong{font-size:clamp(48px,6vw,80px);color:#ff3b0a;line-height:1}.sm-focus-note{font-size:12px}.sm-education-focus .sm-new-kicker{color:#ff3b0a}
+@media(max-width:760px){.sm-partner-focus,.sm-education-focus{grid-template-columns:1fr}.sm-education-focus>img{order:2}.sm-partner-focus>img,.sm-education-focus>img{height:280px}.sm-partner-copy .sm-new-primary{max-width:100%}}

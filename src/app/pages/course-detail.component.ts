@@ -20,6 +20,6 @@ export class CourseDetailComponent {
 
   readonly course = computed(() => findCourse(this.id()));
   readonly info = computed(() => courseDetails[this.id()]);
-  readonly saleLink = computed(() => ["/portal", "nova-venda"]);
+  readonly saleLink = computed(() => ["/cadastro-despachante"]);
   readonly isTest = computed(() => !!this.course()?.offers.length);
 }
