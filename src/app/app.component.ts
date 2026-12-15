@@ -51,7 +51,9 @@ export class AppComponent {
         path.startsWith("/master/") ||
         path.startsWith("/oferta/") ||
         path === "/comprar" ||
-        path.startsWith("/comprar/"),
+        path.startsWith("/comprar/") ||
+        path === "/homologacao" ||
+        path.startsWith("/homologacao/"),
     );
   }
 }
