@@ -22,6 +22,7 @@ exports.COURSE_OFFERS = [
             idatendente: "2",
         },
     },
+    ...[{ "id": "mopp", "title": "MOPP — Produtos Perigosos" }, { "id": "coletivo", "title": "Transporte Coletivo de Passageiros" }, { "id": "escolar", "title": "Transporte Escolar" }, { "id": "emergencia", "title": "Transporte de Emergência" }, { "id": "indivisivel", "title": "Transporte de Cargas Indivisíveis" }, { "id": "mototaxi", "title": "Formação de Mototaxista" }, { "id": "motofrete", "title": "Formação de Motofretista" }, { "id": "reciclagem", "title": "Reciclagem para Condutores Infratores" }, { "id": "preventiva", "title": "Reciclagem Preventiva" }, { "id": "atualizacao", "title": "Atualização de Cursos Especializados" }, { "id": "taxista", "title": "Formação de Taxista" }, { "id": "antt", "title": "TAC e Responsável Técnico — ANTT" }].map((c) => ({ id: `demo-${c.id}`, courseId: c.id, title: c.title, referenceCode: `demo-${c.id}`, state: null, priceCents: 0, currency: "BRL", environment: "sandbox", status: "active", integration: { idoferta: "", idcurso: "", idcfc: "", idturma: "", idatendente: "" } })),
 ];
 function getActiveOffer(offerId) {
     return exports.COURSE_OFFERS.find((offer) => offer.id === offerId && offer.status === "active");

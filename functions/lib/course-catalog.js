@@ -20,6 +20,6 @@ exports.listCourseOffers = (0, https_1.onCall)({
         throw new https_1.HttpsError("permission-denied", "Perfil comercial não autorizado.");
     }
     return {
-        offers: course_offers_1.COURSE_OFFERS.filter((offer) => offer.status === "active").map(course_offers_1.publicOffer),
+        offers: course_offers_1.COURSE_OFFERS.filter((offer) => offer.status === "active" && !offer.id.startsWith("demo-")).map(course_offers_1.publicOffer),
     };
 });

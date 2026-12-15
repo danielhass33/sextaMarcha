@@ -31,7 +31,7 @@
 }
 .mark {
   font-size: 32px;
-  color: #ff3b0a;
+  color: #24364a;
 }
 .safe {
   font-size: 10px;
@@ -49,7 +49,7 @@
 }
 .checkout-heading > span,
 .section-kicker {
-  color: #ff3b0a;
+  color: #24364a;
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.13em;
@@ -60,7 +60,7 @@
   margin: 12px 0;
 }
 .accent {
-  color: #ff3b0a;
+  color: #24364a;
 }
 .checkout-heading p,
 .checkout-card p {
@@ -141,8 +141,8 @@
   border: 0;
   border-radius: 8px;
   padding: 18px;
-  background: #ff3b0a;
-  color: #161616;
+  background: #24364a;
+  color: #ffffff;
   font-weight: 900;
   font-size: 15px;
   cursor: pointer;

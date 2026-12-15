@@ -78,13 +78,15 @@ export const confirmSandboxCheckout = onCall(options, async (request) => {
       typeof studentId !== "string"
     )
       throw new HttpsError("failed-precondition", "Pedido inválido.");
-    const partnerAmount = Math.round(amount * 0.1),
-      sextaAmount = Math.round(amount * 0.2);
+    const partnerAmount = order["commissionCents"] ?? Math.round(amount * 0.1),
+      cost = order["icetranCostCents"] ?? Math.round(amount * 0.7),
+      sextaAmount = amount - partnerAmount - cost;
     tx.update(orderRef, {
       paymentStatus: "paid",
       paymentMethod: "mock-checkout",
       paymentConfirmedAt: FieldValue.serverTimestamp(),
       commissionStatus: "simulated",
+      enrollmentStatus: "processing",
       updatedAt: FieldValue.serverTimestamp(),
     });
     tx.create(saleRef, {
@@ -102,7 +104,7 @@ export const confirmSandboxCheckout = onCall(options, async (request) => {
       orderId,
       partnerId,
       amountCents: partnerAmount,
-      percentage: 10,
+      percentage: partnerAmount / amount * 100,
       status: "simulated",
       environment: "sandbox",
       payable: false,
